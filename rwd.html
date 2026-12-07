@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>保戶專區客服速查</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: 客服電話中快速查找的參考工具
+   IDEA 車站時刻表／站牌：左欄大字分類，右側逐站列出功能
+   PICTURE 保戶專區選單地圖（6 大選單 × 子功能），點選直接跳到該功能卡
+   COLOUR 白底、黑字、訊號紅 #d7001f 標重點；推測內容用琥珀底
+   TYPE Noto Sans TC 900 標題 + Noto Sans TC 內文
+   LAYOUT 標題+搜尋列置頂（sticky），下方選單地圖、情境索引、功能卡；手機單欄 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f0f10);--ink:light-dark(#111,#eee);--mute:light-dark(#5c5c5c,#a8a8a8);--line:light-dark(#dedede,#2c2c2e);--soft:light-dark(#f4f4f4,#1a1a1c);--red:light-dark(#d7001f,#ff5a6a);--redsoft:light-dark(#fdecee,#3a1418);--amb:light-dark(#fff4d6,#3a2f10);--ambink:light-dark(#6b4e00,#ffd97a);--ok:light-dark(#0b7a3b,#5fd68f);--no:light-dark(#b00020,#ff6b7d)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{padding-bottom:12px;border-top:6px solid var(--red)}
+h1{font-size:clamp(30px,4.4vw,46px);line-height:1.1;letter-spacing:-.02em;font-weight:900;margin:0 0 6px}
+.sub{color:var(--mute);margin:0;font-size:15px}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:30}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);border-bottom:1px solid var(--line);padding-block:12px}
+.bar .wrap{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+#q{flex:1 1 320px;font:inherit;font-size:18px;padding:12px 16px;border:2px solid var(--ink);border-radius:10px;background:var(--bg);color:var(--ink)}
+#q:focus{outline:3px solid var(--red);outline-offset:1px}
+#clr{font:inherit;font-size:15px;padding:12px 16px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer}
+#cnt{color:var(--mute);font-size:14px;white-space:nowrap}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.chip{font:inherit;font-size:14px;padding:6px 12px;border-radius:99px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+h2{font-size:24px;line-height:1.2;margin:0 0 4px;font-weight:900;letter-spacing:-.01em}
+.h2note{color:var(--mute);font-size:14px;margin:0 0 14px}
+.map{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:0;border-top:3px solid var(--ink)}
+.col{padding:12px 14px 14px 0;border-bottom:1px solid var(--line)}
+.col h3{margin:0 0 6px;font-size:17px;font-weight:900}
+.col h3 small{display:block;font-size:12px;font-weight:500;color:var(--mute)}
+.col a{display:block;color:var(--ink);text-decoration:none;font-size:15px;padding:3px 0;border-left:3px solid transparent;padding-left:8px}
+.col a:hover{border-left-color:var(--red);color:var(--red)}
+.scen{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:8px}
+.sc{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--soft);font-size:15px;color:var(--ink);text-decoration:none;text-align:left;cursor:pointer;font-family:inherit}
+.sc:hover{border-color:var(--red)}
+.sc b{color:var(--red);white-space:nowrap}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin-bottom:14px}
+.tag{display:inline-block;font-size:12.5px;font-weight:700;padding:1px 8px;border-radius:5px;white-space:nowrap;vertical-align:2px}
+.t-auth{background:var(--redsoft);color:var(--red)}
+.t-who{background:var(--soft);color:var(--ink);border:1px solid var(--line)}
+.t-sim{background:var(--soft);color:var(--mute);border:1px dashed var(--mute)}
+.t-g{background:var(--amb);color:var(--ambink)}
+.cards{display:grid;gap:14px}
+.card{border:1px solid var(--line);border-radius:12px;padding:16px 18px;scroll-margin-top:150px}
+.card:target{outline:3px solid var(--red)}
+.card .cat{font-size:13px;color:var(--mute)}
+.card h3{font-size:21px;line-height:1.3;margin:2px 0 6px;font-weight:900}
+.path{font-size:14.5px;margin:0 0 8px}
+.path span{color:var(--red);font-weight:700}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px 24px}
+.card h4{font-size:14px;margin:10px 0 4px;color:var(--mute);font-weight:700}
+.card ol,.card ul{margin:0;padding-left:1.3em}
+.card li{margin:2px 0}
+.faq{margin-top:4px;display:grid;gap:8px}
+.qa{border-left:3px solid var(--ink);padding:4px 0 4px 12px}
+.qa.g{border-left-color:var(--ambink);background:var(--amb);border-radius:0 8px 8px 0;padding-right:10px}
+.qa p{margin:0}
+.qa .q{font-weight:700}
+.src{font-size:13px;color:var(--mute);margin-top:10px}
+mark{background:#ffe066;color:#111;border-radius:2px}
+.empty{padding:28px;border:1px dashed var(--line);border-radius:12px;color:var(--mute);text-align:center}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+th{font-weight:700;background:var(--soft)}
+td.y{color:var(--ok);font-weight:900;text-align:center}
+td.n{color:var(--no);font-weight:900;text-align:center}
+td.p{color:var(--mute);text-align:center}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line)}
+@media(max-width:760px){.grid2,.two{grid-template-columns:1fr}.card{padding:14px}}
+.q0{border:1px solid var(--red);border-left-width:4px;border-radius:0 8px 8px 0;padding:8px 12px;margin-top:8px;background:var(--redsoft)}
+.q0 p{margin:2px 0;font-size:15px}
+.q0 .lb{font-size:12.5px;font-weight:700;color:var(--red)}
+.qat td{font-size:14px}
+.qat td:first-child{white-space:nowrap;text-align:center}
+.qat a{color:var(--red);font-weight:700}
+.qat .act{color:light-dark(#0b3fb3,#8fb4ff)}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:2px solid var(--line)}.stack td{display:block;border:0;padding:3px 0}.stack td::before{content:attr(data-l);display:block;font-size:12px;color:var(--mute);font-weight:700}.qat td:first-child{text-align:left}}
+</style>
+
+<header class="band"><div class="wrap">
+<h1>RWD 保戶專區　客服速查</h1>
+<p class="sub">依廠商「系統使用操作訓練」手冊（2026/11/25–26 版）拆成每項功能一張卡。輸入客戶講的話就能找：例如「改地址」「收不到簡訊」「借款」「報稅」。</p>
+</div></header>
+
+<div class="bar band"><div class="wrap" style="display:block">
+<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+<input id="q" type="search" placeholder="輸入關鍵字：功能名稱、客戶說法、錯誤情境…" autocomplete="off" aria-label="搜尋功能">
+<button id="clr" type="button">清除</button>
+<span id="cnt"></span>
+</div>
+<div class="chips" id="chips"></div>
+</div></div>
+
+<section class="band" id="top"><div class="wrap">
+<h2>客戶這樣說，先看這張</h2>
+<p class="h2note">來電最可能遇到的情境，點一下直接篩出對應功能卡。</p>
+<div class="scen" id="scen"></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+<h2>保戶專區選單地圖</h2>
+<p class="h2note">與網站主選單同順序（大網為上方橫列；小網為右上「選單」展開）。點功能名稱跳到該卡。</p>
+<div class="map" id="map"></div>
+</div></section>
+
+<section class="band" style="padding-top:0" id="qa0800"><div class="wrap">
+<h2 id="qaTitle">0800 系統訊息對應 QA（管理科版）</h2>
+<p class="h2note">客戶唸出畫面上的錯誤訊息時，直接把訊息裡的幾個字打進上方搜尋框，例如「五年」「100萬」「天數墊繳」「value1」。藍字為 0800 後續處理作業。點功能分類可跳到該功能卡。</p>
+<div class="scroll"><table class="qat stack">
+<thead><tr><th>序號</th><th>功能分類</th><th>觸發情境</th><th>系統訊息</th><th>0800 後續處理作業</th></tr></thead>
+<tbody id="qatb"></tbody></table></div>
+<div class="empty" id="qaempty" hidden>沒有符合的系統訊息。</div>
+<p class="src">來源：管理科提供之 0800 對應 QA（截圖轉錄，2026/12/06 加入）。如與原檔有出入，以管理科原檔為準。</p>
+</div></section>
+
+<section class="band" style="padding-top:0" id="perm"><div class="wrap">
+<h2>誰能用什麼：身分與登入方式</h2>
+<p class="h2note">客戶說「我看不到某個功能」時，先確認他是要保人還是被保險人、是一般會員還是授權會員。</p>
+<div class="two">
+<div>
+<div class="scroll"><table>
+<thead><tr><th>選單</th><th>功能</th><th>要保人</th><th>被保險人</th></tr></thead>
+<tbody id="permtb"></tbody></table></div>
+<p class="src">同時是要保人又是被保險人時，系統一律以「要保人」身分判定權限。（手冊1 p.7–8）</p>
+</div>
+<div>
+<div class="scroll"><table>
+<thead><tr><th>選單</th><th>功能</th><th>模擬登入時受限的操作</th></tr></thead>
+<tbody id="simtb"></tbody></table></div>
+<p class="src">「模擬登入」是客服人員以客戶身分進入專區的模式，可以看到客戶看到的畫面，但不能發送驗證碼或送出申請。（手冊1 p.5–6）</p>
+</div>
+</div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+<h2 id="cardsTitle">功能速查卡</h2>
+<div class="legend">
+<span><span class="tag t-auth">授權會員限定</span> 一般會員會被引導去做授權申請</span>
+<span><span class="tag t-who">要保人</span> 被保險人看不到</span>
+<span><span class="tag t-sim">模擬登入受限</span> 客服模擬登入時無法完成</span>
+<span><span class="tag t-g">推測</span> 手冊沒寫，為整理者推測，請承辦確認</span>
+</div>
+<div class="cards" id="cards"></div>
+<div class="empty" id="empty" hidden>找不到符合的功能。試試更短的關鍵字，例如「密碼」「繳費」「受益人」。</div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+資料來源：精誠資訊《遠雄保戶專區響應式網頁(RWD)建置專案 系統使用操作訓練》手冊1（90頁）、手冊2（91頁）。頁碼標示為「手冊1 p.xx」。琥珀色區塊為整理者推測或建議話術，手冊未載明，上線前請承辦單位確認後再對外說明。第一版整理：2026/12/04。
+</div></footer>
+
+<script>
+{
+const CATS=["共用觀念","登入／註冊","首頁與選單","我的保單","保單明細","保單繳費","授權與契約變更","契約變更項目","保單借款","電子單據／文件補發","理賠申請","設定"];
+const A="授權會員限定",W="要保人";
+const D=[
+{id:"member",c:"共用觀念",n:"一般會員 vs 授權會員",p:"註冊時決定；可事後「保單變更/貸款 › 授權申請」升級",tags:[],
+s:["註冊 STEP3 選「OTP 驗證（行動電話/Email）」→ 成為一般會員","註冊 STEP3 選「數位驗證」（MID 或網銀帳密）並填要保人銀行帳號 → 成為授權會員","一般會員之後可到「授權申請」完成數位身分驗證升級為授權會員"],
+l:["授權會員限定功能：契約變更、保單借款、電子單據申請、匯款帳戶變更","一般會員點這些功能會看到提示畫面，引導去做授權申請","授權申請只開放一般會員；已是授權會員會顯示提示","保單明細右上「保單變更」快捷，未開通授權也會引導授權申請","註冊 STEP3 系統會依聯絡資料狀態限制可選的驗證方式"],
+f:[["客戶：為什麼我不能線上改保單／借款？","先確認是否為一般會員（用簡訊/Email 驗證註冊）。一般會員需先到「保單變更/貸款 › 授權申請」完成數位身分驗證，才能使用契約變更、保單借款等功能。",0],["客戶：數位驗證是什麼？","透過第三方數位身分驗證網站，可選「MID（行動身分識別）」或「網銀帳密」驗證本人身分。",0],["客戶沒有網銀也沒辦 MID 怎麼辦？","手冊未提供替代方式。建議回覆：目前線上授權需 MID 或網銀帳密；若無法使用，可改以臨櫃／書面方式辦理變更。請承辦確認正式說法。",1]],
+k:"授權 一般會員 授權會員 升級 MID 網銀 數位驗證 不能改 看不到 權限 開通",src:"手冊1 p.14–15、79；手冊2 p.45、50、86"},
+{id:"otp",c:"共用觀念",n:"OTP 驗證碼（一次性密碼）",p:"出現在註冊、忘記密碼、各項申請的身分驗證步驟",tags:[],
+s:["畫面顯示留存的行動電話與 Email，預設選「行動電話」","客戶可改選 Email 接收，點「發送驗證碼」","輸入收到的驗證碼後點「送出／下一步」"],
+l:["變更手機/Email、或契約變更內含手機/Email 變更時：驗證碼會送到「變更後」的新號碼／新信箱","信用卡效期更新：只能用行動電話收 OTP，且要再輸入登入密碼","忘記密碼需留存行動電話與 Email，否則無法進入身分驗證","客服模擬登入時無法發送驗證碼"],
+f:[["客戶：收不到簡訊驗證碼","① 確認畫面上顯示的手機號碼是否正確（顯示的是公司留存資料）② 建議改選 Email 接收 ③ 若是變更手機流程，提醒驗證碼是寄到新號碼。",0],["驗證碼有效時間？錯幾次會鎖？","手冊未載明。請承辦確認後補上。",1],["客戶留存的手機已停用","手冊未提供線上處理方式。建議改用 Email 接收；若 Email 也無法收，需另循臨櫃／書面更新聯絡資料。",1]],
+k:"OTP 驗證碼 簡訊 收不到 一次性密碼 認證碼 發送驗證碼 Email驗證",src:"手冊1 p.16、21；手冊2 p.85"},
+{id:"login",c:"登入／註冊",n:"登入",p:"保戶專區首頁 › 保戶登入",tags:[],
+s:["輸入帳號（身分證字號／統一證號／居留證號）、密碼、圖形驗證碼","點「登入」","有保險存摺白金會員者，可改點「保險存摺帳號登入」"],
+l:["系統會檢核並跳出對應提示：尚未完成會員註冊、帳號或密碼錯誤、無有效保單、超過 5 年未登入、個人聯絡資料需更新、保單授權狀況、其他特殊資格（例：投保指定商品且需體檢者）","登入頁下方有「登入說明」「注意事項」「聯繫客服」連結"],
+f:[["客戶：說我沒有有效保單／登不進去","依提示判斷：無有效保單者無法登入；尚未註冊請先點「我要註冊」。",0],["客戶：好久沒登入被擋","系統訊息：「您的帳號已超過五年未登入，需重新設定密碼」。依管理科 QA，引導保戶點「重新註冊」重新註冊保戶專區。",0],["密碼錯幾次會鎖帳號？","手冊未載明，請承辦確認。",1]],
+k:"登入 帳號 密碼 身分證 居留證 圖形驗證碼 保險存摺 登不進去 無有效保單 5年未登入 鎖定",src:"手冊1 p.11"},
+{id:"reg",c:"登入／註冊",n:"註冊（5 步驟）",p:"登入頁 › 我要註冊",tags:[],
+s:["STEP1 閱讀並勾選同意條款 → 下一步","STEP2 輸入帳號、生日、推薦碼（選填）、圖形驗證碼","STEP3 選擇或輸入行動電話、Email，並選驗證方式（OTP=一般會員；數位驗證=授權會員）","STEP4 身分驗證：OTP 收碼，或導到第三方網站用 MID／網銀帳密驗證","STEP5 設定密碼（數位驗證者另填要保人台幣／外幣銀行帳戶）→ 完成後需重新登入"],
+l:["STEP2 依序檢核：會員註冊狀態、保單有效性、年齡、受監護宣告狀態、帳號格式；不通過會顯示對應提示","密碼規則即時檢核：符合的條件顯示綠勾、不符顯示灰色；兩次密碼需一致","授權會員的銀行帳戶會依保單幣別顯示台幣／外幣欄位，有留存資料會預帶，可點「查詢我的帳號」"],
+f:[["客戶：註冊一直過不了 STEP2","依畫面提示判斷是哪一項檢核未過（已註冊過、無有效保單、年齡、受監護宣告等）。",0],["密碼規則是什麼？","手冊截圖未列出完整規則；畫面上會逐條顯示，請客戶看哪一條是灰色。",1],["客戶：推薦碼要填嗎？","推薦碼為選填。",0]],
+k:"註冊 我要註冊 會員 生日 推薦碼 受監護 年齡 設定密碼 新會員",src:"手冊1 p.12–19"},
+{id:"forgot",c:"登入／註冊",n:"忘記密碼（3 步驟）",p:"登入頁 › 忘記密碼",tags:[],
+s:["STEP1 輸入帳號、生日、圖形驗證碼 → 送出","STEP2 選行動電話或 Email 收 OTP，輸入驗證碼 → 送出","STEP3 設定新密碼 → 點「確定變更密碼」→ 顯示變更成功，用新密碼重新登入"],
+l:["系統會檢核會員資料、輸入是否正確、是否有留存行動電話與 Email","模擬登入無法發送驗證碼"],
+f:[["客戶：忘記密碼也收不到驗證碼","請參考「OTP 驗證碼」卡。沒有留存手機與 Email 者無法線上重設。",0]],
+k:"忘記密碼 重設密碼 密碼忘了 找回密碼",src:"手冊1 p.20–22"},
+{id:"menu",c:"首頁與選單",n:"功能選單／通知中心／登出",p:"每一頁上方",tags:[],
+s:["主選單：回首頁、我的保單、保單繳費、保單變更/貸款、理賠申請、設定","上次登入時間（只有電腦版顯示）","通知中心小鈴鐺：電腦版展開通知列表；手機版直接進「線上通知」","個人選單（姓名）：登出、查看版本號"],
+l:["手機版（小網）主選單在右上「選單」按鈕，點開後各大項可展開"],
+f:[["客戶：手機上找不到功能在哪","請客戶點右上角「選單」，再點大項（例如「保單變更/貸款」）展開子功能。",0],["客戶：手機看不到上次登入時間","手機版因版面限制不顯示，屬正常。",0]],
+k:"選單 主選單 小鈴鐺 通知中心 登出 版本號 手機版 電腦版 找不到功能",src:"手冊1 p.23"},
+{id:"home",c:"首頁與選單",n:"首頁（生日禮、LINE 綁定、權限開通）",p:"登入後首頁",tags:[],
+s:["互動區：歡迎或生日祝福、「編輯個人資料」「查看資產」","生日期間有「領取生日禮」；未綁 LINE 會顯示「綁定 LINE 官方帳號」","快速選單：遠雄官網、加值服務、網路投保、官方 LINE","重要通知（點入看線上通知）、我的保單（所有保單／待繳保單／受理中案件）","權限開通：查看各項服務權限的開通狀態與進度"],
+l:["被保險人首頁沒有「重要通知」與「權限開通」區塊"],
+f:[["客戶：怎麼領生日禮？","生日活動期間首頁會出現「領取生日禮」按鈕。活動期間與禮品內容手冊未載明。",1]],
+k:"首頁 生日禮 生日 LINE 綁定 權限開通 待繳保單 受理中 重要通知",src:"手冊1 p.25–26"},
+{id:"overview",c:"我的保單",n:"保單總覽／電子保單下載",p:"我的保單 › 保單總覽",tags:["sim"],sim:"停損/停利設定無法送出",
+s:["預設顯示「有效保單」，可切換「停效保單」","點保單號碼進入該保單明細","有效且為電子保單者可點「下載」另開網頁查看電子保單"],
+l:["電腦版與手機版顯示的欄位略有不同","被保險人也能看保單總覽"],
+f:[["客戶：找不到電子保單下載","只有「有效」且為「電子保單」才有下載鈕；紙本保單需走契約變更「保單補發（含保單形式變更）」。",0]],
+k:"保單總覽 我的保單 電子保單 下載保單 停效保單 有效保單 保單號碼",src:"手冊1 p.28"},
+{id:"progress",c:"我的保單",n:"進度查詢",p:"我的保單 › 進度查詢",tags:["who"],
+s:["分「受理案件」「完成案件」兩頁籤","可查看各案件的申辦內容"],l:["被保險人不能使用"],
+f:[["客戶：我辦的變更好了沒？","請客戶到「我的保單 › 進度查詢」，或單張保單明細的「受理查詢」。",0]],
+k:"進度查詢 案件 受理 辦好了沒 處理進度 申請進度",src:"手冊1 p.60"},
+{id:"notice",c:"我的保單",n:"線上通知",p:"我的保單 › 線上通知（手機版點小鈴鐺也會到這）",tags:["who"],
+s:["查看保單相關通知","可依保單號碼／受理號碼及通知項目篩選"],l:["被保險人不能使用"],
+f:[["客戶：說收到通知但找不到","請到「線上通知」用保單號碼篩選。",0]],
+k:"線上通知 通知 鈴鐺 訊息 停效預告 繳費通知",src:"手冊1 p.61"},
+{id:"asset",c:"我的保單",n:"我的資產總覽",p:"我的保單 › 我的資產總覽（首頁「查看資產」）",tags:["who"],
+s:["顯示名下保單資產總額、保單可借款總額、借款墊繳總額","點各項目看明細（保單帳務價值、可借款金額、借款本息等）"],l:["被保險人不能使用"],
+f:[["客戶：我還能借多少？","「我的資產總覽」可看保單可借款總額與各保單明細。",0]],
+k:"資產總覽 資產 可借款 借款總額 墊繳 帳務價值",src:"手冊1 p.62–63"},
+{id:"detail",c:"保單明細",n:"保單明細：基本資訊／投保明細／受益人",p:"保單總覽 › 點保單號碼 › 保單資訊",tags:[],
+s:["上方顯示險種、保單號碼、幣別、保單型式、要被保險人","保單明細：基本、通訊、服務人員資訊；部分傳統型可查「宣告利率」","投保明細：主附約險種、保額、狀態、期間","受益人：保險金種類、順位、受益人、關係、比例","右上快捷：返回保單總覽、保單變更"],
+l:["主／子功能選單會依保單類型（傳統型／投資型）不同"],
+f:[["客戶：想看受益人是誰","保單明細 › 保單資訊 › 受益人。要改受益人走契約變更。",0]],
+k:"保單明細 受益人 投保明細 主約 附約 保額 宣告利率 服務人員 業務員",src:"手冊1 p.29–33"},
+{id:"surr",c:"保單明細",n:"解約金預估",p:"保單明細 › 保單資訊 › 解約金預估（傳統型）",tags:[],
+s:["顯示計算日期、投保始期、解約金、保單貸款本息、墊繳保費本息、增值回饋分享金、解約給付總額"],
+l:["僅傳統型保單；手冊未提供線上解約功能"],
+f:[["客戶：可以線上解約嗎？","手冊所列功能中沒有線上解約，只能查解約金預估。",1]],
+k:"解約金 解約 預估 退保 終止",src:"手冊1 p.34"},
+{id:"accept",c:"保單明細",n:"受理查詢（單張保單）",p:"保單明細 › 保單資訊 › 受理查詢",tags:[],
+s:["查該保單各項服務的申辦紀錄與處理狀態","可看申辦內容、給付明細、受理變更項目明細","服務種類為「理賠申請」的案件可下載文件"],l:[],
+f:[],k:"受理查詢 申辦紀錄 給付明細 理賠進度",src:"手冊1 p.35–36"},
+{id:"paydet",c:"保單明細",n:"繳費資訊：扣繳資料／繳費明細",p:"保單明細 › 繳費資訊",tags:[],
+s:["扣繳資料查詢：扣繳明細、扣款失敗明細","繳費明細：傳統型為繳費明細；投資型另有附加/保費費用明細"],l:[],
+f:[["客戶：這期有沒有扣款成功？","保單明細 › 繳費資訊 › 扣繳資料查詢，可看扣款失敗明細。",0]],
+k:"扣繳 扣款失敗 扣款 繳費明細 繳費紀錄",src:"手冊1 p.37–39"},
+{id:"loandet",c:"保單明細",n:"借款／墊繳查詢與還款明細",p:"保單明細 › 保單墊繳資訊",tags:[],
+s:["借款/墊繳查詢：試算借款總額、清償借款繳費方式說明","借款/墊繳還款明細：查詢與下載借款還款明細（傳統型另可查自墊還款明細）"],l:[],
+f:[["客戶：要怎麼還保單借款？","此頁有清償繳費方式說明；也可用「全國繳費網」選服務項目「保單借款繳息」。",0]],
+k:"借款查詢 墊繳 還款 還款明細 自墊 清償",src:"手冊1 p.40–41"},
+{id:"benefit",c:"保單明細",n:"給付資訊：還本／年金給付",p:"保單明細 › 給付資訊",tags:[],
+s:["還本給付（傳統型）：給付紀錄與明細","年金給付：首次年金應領日、給付方式、給付紀錄"],l:[],f:[],
+k:"還本 年金 給付 生存金 年金應領日",src:"手冊1 p.42–43"},
+{id:"value",c:"保單明細",n:"保單價值（傳統／投資型）",p:"保單明細 › 保單價值",tags:[],
+s:["利變年金險、萬能險：保單價值（萬能險含異動明細）","投資型：投資組合總績效、標的明細、投資分配比例、每月扣除順序","月保單價值：近兩年各月份保單價值、借款資訊、標的單位數／淨值"],
+l:["月保單價值只查得到近兩年"],f:[],
+k:"保單價值 帳戶價值 投資績效 標的 淨值 單位數 萬能 利變 分配比例 扣除順序",src:"手冊1 p.44–50"},
+{id:"stoploss",c:"保單明細",n:"停損停利設定（投資型）",p:"保單明細 › 停損停利設定",tags:["sim"],sim:"送出申請",
+s:["查看各標的已設定的停損／停利報酬率","設定停損／停利報酬率，或取消通知 → 送出申請"],
+l:["達到設定報酬率時，系統以 Email 通知保戶（只是通知，不會自動賣出）","與契約變更的「停利機制變更」不同"],
+f:[["客戶：設了停利為什麼沒自動贖回？","此功能只寄 Email 提醒；要自動停利需辦契約變更「停利機制變更」。（兩者差異為依手冊推論，請承辦確認）",1]],
+k:"停損 停利 報酬率 通知 Email提醒",src:"手冊1 p.51"},
+{id:"invest",c:"保單明細",n:"投資型其他明細",p:"保單明細（投資型）",tags:[],
+s:["交易明細","配息明細：配息總覽、投資標的收益分配方式","每月扣除額：保單管理費、保險成本、週月日扣款基金明細","對帳單：查詢及下載近兩年","停利機制查詢：帳戶價值、持有成本、投報率、約定停利點","約定交易查詢：約定轉換、約定提領明細"],
+l:["對帳單只提供近兩年"],
+f:[["客戶：要兩年前的對帳單","線上只提供近兩年，較早期需另行申請（推測，請承辦確認）。",1]],
+k:"交易明細 配息 收益分配 每月扣除額 管理費 保險成本 對帳單 停利機制 約定轉換 約定提領",src:"手冊1 p.52–59"},
+{id:"payq",c:"保單繳費",n:"繳費查詢",p:"保單繳費 › 繳費查詢",tags:["who"],
+s:["分「應繳保費」「已繳保費」查詢"],l:["被保險人不能使用"],f:[],
+k:"繳費查詢 應繳 已繳 保費 繳了沒",src:"手冊1 p.65"},
+{id:"ebpp",c:"保單繳費",n:"全國繳費網（5 步驟）",p:"保單繳費 › 全國繳費網",tags:["who"],
+s:["STEP1 選服務項目：續期保費、契約變更／復效保費、保單借款繳息、單次追加；選繳費方式：金融帳戶繳款或晶片金融卡繳款","STEP2 勾選保單（至少一筆）","STEP3 確認明細與應繳總額","STEP4 導到第三方全國繳費網付款","STEP5 回到專區看交易結果（狀態、序號、金額、營業日）"],
+l:["被保險人不能使用","不支援信用卡（只有金融帳戶、晶片金融卡）"],
+f:[["客戶：可以刷卡繳嗎？","全國繳費網只提供金融帳戶與晶片金融卡繳款。",0],["客戶：付款後畫面當掉不知道有沒有成功","請客戶查「繳費查詢 › 已繳保費」，或保單明細的繳費明細（推測入帳時間需承辦確認）。",1]],
+k:"全國繳費網 繳費 線上繳費 繳保費 金融卡 晶片卡 帳戶繳款 繳息 復效保費",src:"手冊1 p.66–70"},
+{id:"cvs",c:"保單繳費",n:"郵局／便利商店繳費",p:"保單繳費 › 郵局/便利商店繳費",tags:["who"],
+s:["列出可繳費保單（要保人、主被保險人、保單號碼、應繳日）","點保單號碼另開網頁顯示「繳費通知單 PDF」，印出後到郵局／超商繳"],
+l:["被保險人不能使用"],
+f:[["客戶：沒收到繳費單","請客戶在此下載繳費通知單 PDF；或到文件補發申請「續期保險費繳費通知」或「續期送金單」。",0]],
+k:"超商 便利商店 郵局 繳費單 繳費通知單 送金單 列印",src:"手冊1 p.71"},
+{id:"ccard",c:"保單繳費",n:"信用卡效期更新（6 步驟）",p:"保單繳費 › 信用卡效期更新",tags:["who","sim"],sim:"發送驗證碼",
+s:["STEP1 選一張卡（一次只能一張）","STEP2 輸入卡號中間第 5～12 碼","STEP3 選新的有效月／年","STEP4 確認資料與收 OTP 的手機","STEP5 輸入簡訊 OTP + 登入密碼","STEP6 看變更結果"],
+l:["只能更新有效期限，不能換卡號","OTP 只能用行動電話接收","被保險人不能使用"],
+f:[["客戶：換了新卡號，要改扣款卡","此功能只能改效期。換卡號手冊未提供線上方式，推測需另填授權書辦理，請承辦確認。",1]],
+k:"信用卡 效期 到期 換卡 卡號 有效期限 自動扣款",src:"手冊1 p.72–77"},
+{id:"auth",c:"授權與契約變更",n:"授權申請（4 步驟）",p:"保單變更/貸款 › 授權申請",tags:["who","sim"],sim:"無法設定授權銀行帳號",
+s:["STEP1 閱讀並同意條款 →「進行授權申請」","STEP2 輸入帳號、生日，選留存手機與 Email；填要保人台幣／外幣銀行帳戶（可「查詢我的帳號」）","STEP3 導到第三方網站，用 MID 或網銀帳密驗證","STEP4 顯示申請結果"],
+l:["只限一般會員；已是授權會員會跳提示","被保險人不能使用"],
+f:[["客戶：為什麼要填銀行帳號？","授權會員需約定要保人銀行帳戶，供後續借款、提領等款項匯入。（用途為推測）",1]],
+k:"授權申請 授權 升級 開通 MID 網銀 數位身分 授權會員",src:"手冊1 p.79–82"},
+{id:"chg",c:"授權與契約變更",n:"契約變更：主流程（6 步驟）",p:"保單變更/貸款 › 契約變更",tags:["auth","who","sim"],sim:"發送驗證碼",
+s:["STEP1 閱讀並同意條款 →「進行契約變更」","STEP2 勾選保單","STEP3 選變更項目（保單內容變更／投資內容變更），可同時多項；已填的可用鉛筆編輯、垃圾桶刪除","STEP4 確認內容、選電訪時間（部分項目須讀基金風險預告書並勾選）","STEP5 OTP 驗證（若變更了手機/Email，碼會送到新的）","STEP6 看結果；若有單次追加且選全國繳費網，會提醒限期繳費"],
+l:["保單已有契約變更在辦理中，要等完成才能再申請","停效超過 6 個月，或要保人與任一被保險人不同 → 須書面復效，不能線上契變","停效保單必須一併選「復效」才能申請其他變更","投資型「繳別變更」「超額及目標保費變更」會顯示換算年繳化保險費"],
+f:[["客戶：選不到我的保單","可能該保單已有變更辦理中，或為停效超過 6 個月／要被保人不同的停效保單。",0],["客戶：為什麼會有人打電話給我？","契約變更 STEP4 需選擇電訪時間，屬正常確認流程。",0]],
+k:"契約變更 契變 保單變更 變更 電訪 停效 辦理中",src:"手冊1 p.83–88"},
+{id:"c-addr",c:"契約變更項目",n:"要保人通訊資料變更（地址／保單 Email）",p:"契約變更 › STEP3 › 要保人通訊資料變更",tags:["auth","who"],
+s:["可改：要保人住所地址、收費（聯絡通訊）地址、保單 Email","可勾選同時變更其他保單","可勾選授權轉送其他保險公司（保全聯盟鏈）","填完按「儲存」回到變更項目畫面"],l:[],
+f:[["客戶：要改地址","走「保單變更/貸款 › 契約變更」選此項目（需授權會員）。",0],["改地址和「設定 › 行動電話/Email 變更」有什麼不同？","設定裡的是會員登入與驗證用的聯絡資料；契約變更這裡是保單上的地址與 Email。（差異為依手冊推論，請承辦確認）",1]],
+k:"地址 改地址 住所 收費地址 通訊地址 搬家 保單Email 聯盟鏈 保全聯盟鏈 其他保險公司",src:"手冊1 p.89–90；手冊2 p.1–2"},
+{id:"c-notice",c:"契約變更項目",n:"通知單寄送方式變更",p:"契約變更 › STEP3",tags:["auth","who"],
+s:["選「電子單據-Email寄送」或「信函-紙本寄送」→ 儲存"],l:[],f:[],
+k:"通知單 寄送方式 紙本 電子單據 信函 Email寄送",src:"手冊2 p.3–4"},
+{id:"c-mode",c:"契約變更項目",n:"繳別變更",p:"契約變更 › STEP3",tags:["auth","who"],
+s:["選年繳／半年繳／季繳／月繳 → 儲存"],l:["保單目前「天數墊繳中」不能線上改繳別"],
+f:[["客戶：想改月繳但系統不給","保單若在天數墊繳中，無法線上繳別變更。",0]],
+k:"繳別 年繳 半年繳 季繳 月繳 改月繳 繳費方式",src:"手冊2 p.5–6"},
+{id:"c-bene",c:"契約變更項目",n:"受益人變更",p:"契約變更 › STEP3",tags:["auth","who"],
+s:["點「+變更受益人」選類型：身故／生存／滿期受益人","填資料；可鉛筆編輯、垃圾桶刪除 → 儲存"],l:[],f:[],
+k:"受益人 改受益人 身故受益人 生存受益人 滿期受益人",src:"手冊2 p.7–9"},
+{id:"c-apl",c:"契約變更項目",n:"自動墊繳意願變更",p:"契約變更 › STEP3",tags:["auth","who"],
+s:["選「自動墊繳」或「不自動墊繳」→ 儲存"],l:[],f:[],
+k:"自動墊繳 墊繳 不墊繳 APL",src:"手冊2 p.10–11"},
+{id:"c-reissue",c:"契約變更項目",n:"保單補發（含保單形式變更）",p:"契約變更 › STEP3",tags:["auth","who"],
+s:["選「補發紙本保單」或「補發電子保單」→ 儲存"],l:["系統依現行保單型式及是否為 VIP 顯示不同提醒"],
+f:[["客戶：紙本保單想改電子保單","走契約變更「保單補發（含保單形式變更）」選補發電子保單。",0]],
+k:"保單補發 補發保單 電子保單 紙本保單 保單遺失 保單形式 VIP",src:"手冊2 p.12–13"},
+{id:"c-div",c:"契約變更項目",n:"分紅選項變更",p:"契約變更 › STEP3",tags:["auth","who"],
+s:["選現金紅利／抵繳保費／繳清增額／儲存孳息 → 儲存"],l:["不分紅保單無法辦理"],f:[],
+k:"分紅 紅利 現金紅利 抵繳保費 繳清增額 儲存孳息",src:"手冊2 p.14–15"},
+{id:"c-reinst",c:"契約變更項目",n:"復效",p:"契約變更 › STEP3",tags:["auth","who"],
+s:["選復效繳費金額：「最低金額」或「全部金額」","選繳費方式：「以原授權自動轉帳／信用卡補齊」或「自行繳費」→ 儲存"],
+l:["停效超過 6 個月，或要保人與任一被保險人不同 → 須書面辦理","停效保單要做其他變更時，必須一併選復效"],
+f:[["客戶：保單停效了怎麼辦？","停效 6 個月內且要被保人相同者可線上復效；其他須書面辦理。自行繳費可用全國繳費網「契約變更／復效保費」。",0]],
+k:"復效 停效 恢復 失效 停效保單",src:"手冊2 p.16–17"},
+{id:"c-alloc",c:"契約變更項目",n:"續次保費投入分配比例變更（投資型）",p:"契約變更 › STEP3",tags:["auth","who"],
+s:["調整各標的分配比例，可新增標的（可依幣別、風險等級篩選或關鍵字搜尋，需閱讀公開說明書中譯本／投資人須知並勾選）→ 儲存"],
+l:["以 5% 為單位","合計須 100%","比例大於 0% 的標的最多 12 筆","超過保戶風險承受等級會跳提醒","需先完成投資型商品適合度評估"],f:[],
+k:"分配比例 投入比例 續次保費 新增標的 基金 5% 12檔 風險等級",src:"手冊2 p.18–20"},
+{id:"c-prem",c:"契約變更項目",n:"超額保費及目標保費變更（投資型）",p:"契約變更 › STEP3",tags:["auth","who"],
+s:["調整目標保險費、超額保險費 → 儲存"],l:["金額須以百元為單位"],f:[],
+k:"目標保費 超額保費 保費調整 百元",src:"手冊2 p.21–22"},
+{id:"c-deduct",c:"契約變更項目",n:"每月扣除額扣款順序變更（投資型）",p:"契約變更 › STEP3",tags:["auth","who"],
+s:["調整各標的扣款優先順序；不再扣款者設 0 → 儲存"],l:["不可全部為 0","順位須從 1 開始連續、不可重複"],f:[],
+k:"扣除額 扣款順序 每月扣除 順位",src:"手冊2 p.23–24"},
+{id:"c-switch",c:"契約變更項目",n:"投資標的轉換（投資型）",p:"契約變更 › STEP3",tags:["auth","who"],
+s:["轉出（賣）：輸入單位數或勾「全部結清」，系統即時算轉出價值、剩餘單位數與保單價值","轉入（買）：可新增標的、設定轉入百分比 → 儲存"],l:["轉入合計須 100%"],f:[],
+k:"轉換 基金轉換 標的轉換 換基金 轉出 轉入 賣出 買入 結清",src:"手冊2 p.25–26"},
+{id:"c-topup",c:"契約變更項目",n:"單次追加（投資型）",p:"契約變更 › STEP3",tags:["auth","who"],
+s:["輸入追加的超額保險費、勾選資金來源","設定轉入比例（可「自動帶入同續次保險費投入方式」）","選繳費方式：全國繳費網或自行匯款 → 儲存"],
+l:["轉入比例合計須 100%","選全國繳費網者，結果頁會提醒在指定期限內繳費"],
+f:[["客戶：單次追加後要去哪繳錢？","若選全國繳費網，到「保單繳費 › 全國繳費網」選服務項目「單次追加」；繳費期限依結果頁提示。",0]],
+k:"單次追加 追加 加碼 超額保險費 資金來源 自行匯款",src:"手冊2 p.27–28"},
+{id:"c-wd",c:"契約變更項目",n:"保單價值部分提領（投資型）",p:"契約變更 › STEP3",tags:["auth","who"],
+s:["輸入各標的提領單位數或勾「全部結清」，系統算參考金額","選申辦原因","確認匯入帳戶","閱讀注意事項 → 儲存"],l:["65 歲以上要保人須勾選適用聲明"],
+f:[["客戶：提領的錢匯到哪？","匯入畫面顯示的指定帳戶（授權會員約定帳戶）；要改帳戶請用「設定 › 匯款帳戶變更」。",1]],
+k:"部分提領 提領 領錢 解約部分 65歲",src:"手冊2 p.29–30"},
+{id:"c-stmt",c:"契約變更項目",n:"對帳單寄送方式變更（投資型）",p:"契約變更 › STEP3",tags:["auth","who"],
+s:["選信函／Email／網站查詢 → 儲存"],l:[],f:[],
+k:"對帳單 寄送 信函 Email 網站查詢",src:"手冊2 p.31–32"},
+{id:"c-rsp",c:"契約變更項目",n:"定期定額扣款變更（投資型）",p:"契約變更 › STEP3",tags:["auth","who"],
+s:["未設定過：預設勾「新增」，設定下次扣款日、定期目標保費、定期超額保費","已設定過：帶入原設定，可改扣款日與金額，或勾「取消定期定額扣款」→ 儲存"],l:[],f:[],
+k:"定期定額 扣款 取消扣款 扣款日 定額",src:"手冊2 p.33–35"},
+{id:"c-income",c:"契約變更項目",n:"投資收益分配方式變更（投資型）",p:"契約變更 › STEP3",tags:["auth","who"],
+s:["查看目前設定，用「新增配置/編輯」設定各標的分配方式與比例","方式：累積單位數、轉入貨幣帳戶、配置指定標的、現金給付 → 儲存"],l:[],f:[],
+k:"收益分配 配息方式 現金給付 累積單位數 貨幣帳戶",src:"手冊2 p.36–38"},
+{id:"c-tp",c:"契約變更項目",n:"停利機制變更（投資型）",p:"契約變更 › STEP3",tags:["auth","who"],
+s:["查看目前停利設定","設定各標的停利、約定停利點、約定停利轉入標的 → 儲存"],l:[],f:[],
+k:"停利機制 停利點 約定停利",src:"手冊2 p.39–40"},
+{id:"c-settle",c:"契約變更項目",n:"定期結清配息變更（投資型）",p:"契約變更 › STEP3",tags:["auth","who"],
+s:["選 Y-是／N-否","確認結清配息給付匯入帳戶 → 儲存"],l:[],f:[],
+k:"結清配息 定期結清 配息",src:"手冊2 p.41–42"},
+{id:"c-kyc",c:"契約變更項目",n:"投資型商品適合度調查評估",p:"契約變更 › STEP3（選投資型項目時觸發）",tags:["auth","who"],
+s:["未評估者選投資型變更項目時會被提示先評估","點「投資型商品適合度調查評估」→ 另開頁面做風險屬性評估 → 回專區繼續","已評估未送出：STEP3 會顯示已完成評估與風險屬性，STEP4 可看屬性與評估日期"],l:[],
+f:[["客戶：做投資型變更一直叫我先做問卷","需先完成適合度調查評估（風險屬性），才能辦投資型契約變更。",0]],
+k:"適合度 KYC 風險屬性 問卷 評估",src:"手冊2 p.43–44"},
+{id:"loan",c:"保單借款",n:"保單借款（5 步驟）",p:"保單變更/貸款 › 保單借款",tags:["auth","who","sim"],sim:"發送驗證碼",
+s:["STEP1 閱讀並同意條款 →「進行保單借款」","STEP2 勾選保單","STEP3 確認可借金額，填實付金額、申辦原因、確認匯入帳戶，勾注意事項，選電訪時間","STEP4 OTP 驗證","STEP5 看申請結果"],
+l:["保單有契約變更辦理中，須等完成才能借款","65 歲以上要保人須勾選適用聲明","需選電訪時間"],
+f:[["客戶：怎麼還款？","可用「全國繳費網」選「保單借款繳息」，或看保單明細「借款/墊繳查詢」的清償說明。",0],["借款多久撥款？利率多少？","手冊未載明，請依公司現行規定回覆。",1]],
+k:"保單借款 借款 借錢 貸款 保單貸款 可借金額 電訪",src:"手冊2 p.45–49"},
+{id:"ebill",c:"電子單據／文件補發",n:"電子單據申請（3 步驟）",p:"保單變更/貸款 › 電子單據申請",tags:["auth","who","sim"],sim:"發送驗證碼",
+s:["STEP1 選現有或輸入其他 Email，閱讀同意條款 →「進行電子單據申請」","STEP2 OTP 驗證","STEP3 看申請結果"],l:[],f:[],
+k:"電子單據 電子通知 Email單據 無紙化",src:"手冊2 p.50–52"},
+{id:"docs",c:"電子單據／文件補發",n:"文件補發（8 種文件）",p:"保單變更/貸款 › 文件補發",tags:["who","sim"],sim:"多數文件的「申請送出」",
+s:["契約狀況一覽表：送出申請 → 確認","契約變更批註：選保單（限成立日期 2 年內）→ 送出","英文投保證明：選被保險人與保單，填英文姓名、用途，選郵寄或 Email","保險費繳納證明：選年度 → 確認後直接開 PDF","續期保險費繳費通知、續期送金單：選保單 → 送出","理賠給付明細：選保單（限 2 年內）→ 直接開 PDF","借還款明細、保單價值證明：選保單（價值證明另選計算日期），選郵寄或 Email"],
+l:["模擬登入受限文件：契約狀況一覽表、契約變更批註、英文投保證明、續期保險費繳費通知、續期送金單、借還款明細、保單價值證明","保險費繳納證明、理賠給付明細可立即開 PDF，其餘為送出申請"],
+f:[["客戶：報稅要保費證明","「文件補發 › 保險費繳納證明」選年度，確認後立即開 PDF。",0],["客戶：出國要英文保單證明","「文件補發 › 英文投保證明」，需填被保險人英文姓名與用途，可選郵寄或 Email。",0]],
+k:"文件補發 補發 證明 報稅 繳納證明 保費證明 英文投保證明 英文證明 出國 簽證 契約狀況一覽表 批註 送金單 繳費通知 理賠給付明細 借還款明細 保單價值證明",src:"手冊2 p.53–62"},
+{id:"claim",c:"理賠申請",n:"線上理賠（條款 + 6 步驟）",p:"理賠申請 › 線上理賠",tags:["sim"],sim:"發送驗證碼",
+s:["條款：閱讀同意 →「進行線上理賠」","STEP1 基本資料、住家資訊、約定匯款帳戶（選「意外醫療／意外失能」會多出意外事故欄位）","STEP2 申請方式：有紙本診斷書/收據 → 線上理賠或聯盟鏈；還沒拿到紙本 → 理賠醫起通（系統先檢核可否使用）","STEP3 上傳文件，或（醫起通）新增就醫紀錄並選要調的文件；選是否同意轉送理賠聯盟鏈","STEP4 確認資料","STEP5 身分驗證：數位身分驗證（預設）或 OTP；選 OTP 者要下載列印並上傳個資同意書","STEP6 看申請結果與後續文件寄送資訊"],
+l:["要保人、被保險人都可使用","診斷證明書必傳","檔案格式 JPG、JPEG、BMP、PNG、PDF，單檔不超過 20MB","同意聯盟鏈＝授權轉送其他保險公司；不同意＝僅向本公司申請"],
+f:[["客戶：上傳失敗","確認檔案格式（JPG/JPEG/BMP/PNG/PDF）與大小（單檔 20MB 以內），以及是否有上傳診斷證明書。",0],["客戶：還沒拿到診斷書可以申請嗎？","可以選「理賠醫起通」，授權醫院提供就醫資料，但系統會先檢核是否可使用。",0],["客戶：OTP 驗證後還要上傳什麼？","選 OTP 驗證的人需下載列印個資同意書、簽名後上傳；選數位身分驗證則不用。",0],["哪些醫院可用醫起通？","手冊未載明，請承辦確認。",1]],
+k:"理賠 線上理賠 申請理賠 診斷證明書 收據 上傳 醫起通 聯盟鏈 意外 失能 個資同意書 20MB",src:"手冊2 p.64–80"},
+{id:"pwd",c:"設定",n:"密碼變更（2 步驟）",p:"設定 › 密碼變更",tags:["sim"],sim:"發送驗證碼",
+s:["STEP1 輸入原密碼、新密碼、確認新密碼 →「確定變更密碼」","STEP2 OTP 驗證 → 顯示「變更密碼成功」，用新密碼重新登入"],l:[],f:[],
+k:"密碼變更 改密碼 修改密碼",src:"手冊2 p.82–83"},
+{id:"contact",c:"設定",n:"行動電話／Email 變更（2 步驟）",p:"設定 › 行動電話/Email變更",tags:["sim"],sim:"發送驗證碼",
+s:["STEP1 看變更前資料，輸入新的手機或 Email →「確認變更」","STEP2 OTP 會寄到「變更後」的手機／Email，輸入後送出 → 顯示變更完成"],
+l:["要保人、被保險人都可使用"],
+f:[["客戶：改手機收不到驗證碼","提醒驗證碼是送到新號碼；請確認新號碼輸入正確。",0]],
+k:"改手機 換手機 手機號碼 行動電話 改Email 換信箱 聯絡資料",src:"手冊2 p.84–85"},
+{id:"bank",c:"設定",n:"匯款帳戶變更（3 步驟）",p:"設定 › 匯款帳戶變更",tags:["auth","who","sim"],sim:"發送驗證碼",
+s:["STEP1 依保單幣別填台幣／外幣帳戶（預帶留存資料，可「查詢我的帳號」），勾同意 → 下一步","STEP2 OTP 驗證","STEP3 看變更結果"],l:[],f:[],
+k:"匯款帳戶 銀行帳戶 改帳戶 外幣帳戶 撥款帳戶",src:"手冊2 p.86–88"}
+];
+const SC=[["登不進去／忘記密碼","login"],["收不到簡訊驗證碼","otp"],["為什麼不能改保單、不能借款","member"],["被保險人看不到繳費、變更功能","perm"],["要改地址","c-addr"],["要換手機或 Email","contact"],["要線上繳保費","ebpp"],["沒收到繳費單、要去超商繳","cvs"],["信用卡到期要更新","ccard"],["報稅要保費證明","docs"],["要借錢／保單借款","loan"],["要申請理賠、上傳失敗","claim"],["客戶唸出錯誤訊息","qa0800"],["保單停效要復效","c-reinst"],["要下載電子保單","overview"],["辦的東西好了沒","progress"],["想換基金","c-switch"],["要改受益人","c-bene"],["解約可以拿回多少","surr"]];
+const MAP=[["未登入",["login","reg","forgot"]],["首頁",["home","menu"]],["我的保單",["overview","progress","notice","asset","detail"]],["保單繳費",["payq","ebpp","cvs","ccard"]],["保單變更/貸款",["auth","chg","loan","ebill","docs"]],["理賠申請",["claim"]],["設定",["pwd","contact","bank"]]];
+const PERM=[["我的保單","保單總覽",1,1],["我的保單","進度查詢／線上通知／資產總覽",1,0],["保單繳費","繳費查詢／全國繳費網／超商郵局／信用卡效期",1,0],["保單變更/貸款","授權申請／契約變更／保單借款／電子單據／文件補發",1,0],["理賠申請","線上理賠",1,1],["設定","密碼變更、行動電話/Email變更",1,1],["設定","匯款帳戶變更",1,0]];
+const OUT="引導保戶開通線上變更授權";
+const REG="保戶專區註冊手機/email空值或非正規，1.引導保戶線上辦理註冊資料變更 2.核身後辦理保單手機、email變更，並於eip > 遠雄後台 > 保戶網站帳號管理進行更新";
+const QA=[
+["1","登入","帳號超過5年未登入，帳號已失效。點擊「取消」關閉對話框，點擊「重新註冊」進入「註冊」頁面","您的帳號已超過五年未登入，需重新設定密碼，或洽本公司客服中心 0800-083-083。","引導保戶重新註冊保戶專區",["login"]],
+["2","登入","已無有效保單者。點擊「關閉」關閉對話框","您非遠雄人壽保戶或您的保單非有效保單，無法註冊，有任何問題請洽本公司客服中心0800-083-083。","確認保戶於公司保單是否有效，如保單均無效，即無法使用保戶專區",["login"]],
+["3","登入","手機、電子信箱為待確認狀態者。點擊「關閉」進入「手機/電子信箱變更」頁面，不可操作其他功能","因您於保戶專區留存之行動電話/Email，無法接收本公司各項服務通知，為確保您獲取最新資訊與服務，請立即更新您的聯絡資料，若有疑問請來電本公司客服中心0800-083-083，謝謝。",REG.replace("空值或非正規，","空值或非正規， "),["login","contact"]],
+["4","登入","投保「遠雄人壽雄有益85精選商品定期保險」且需要體檢者","依險種「遠雄人壽雄有益85精選商品定期保險」之條款約定通知，被保險人已可至指定醫療院所進行健檢，將依健檢結果審核適用之體位類型。若未收到健檢通知單，請洽您的業務員或來電客服中心 0800-083-083。","確認保戶有無收到雄有益85體檢單，若無請照會給付科補發",["login"]],
+["5","登入","原保單授權改歸戶授權","親愛的保戶您好，您為要保人的保單中有部份保單已開通線上變更授權，為提供更便利的服務體驗，本公司整合保戶專區會員及線上變更授權共用同一組密碼，並協助您開通其他尚未申請線上變更授權的保單，請您依照接下來引導的步驟完成密碼合併及所有保單線上變更授權開通，若您有任何問題歡迎於上班時間（週一至週五8:30~21:00）來電0800-083-083洽詢，謝謝。","引導保戶線上同意並點選沿用密碼或變更密碼",["login","member"]],
+["6","註冊","進入 OTP 驗證頁時，保戶註冊檔中既沒有留存行動電話，也沒有留存 Email，無法選擇任何驗證方式。系統顯示錯誤訊息，保戶點選「確定」後回到「登入」頁面。","您註冊時未留存行動電話及Email，請來電本公司客服中心 0800-083-083 更新資料",REG,["reg","otp"]],
+["7","註冊","未滿 18 足歲，依法令無法提供網路保險服務。","配合法令規範，未滿18足歲，無法提供網路保險服務，有任何問題請洽本公司客服中心0800-083-083。","法令規範，未滿18足歲，無法註冊保戶專區，請線上提供服務或請業務員協助",["reg"]],
+["8","註冊","受監護宣告，依法令無法提供網路保險服務。","配合法令規範，受監護宣告，無法提供網路保險服務，有任何問題請洽本公司客服中心0800-083-083。","法令規範，受監護宣告，無法註冊保戶專區，請線上提供服務或請業務員協助",["reg"]],
+["9","文件補發","文件補發申請-契約狀況一覽表，申請送出因客戶聯繫方式有誤而產生","您的申請未完成，請洽客服中心 0800-083-083。","400主機按補發後：1.先依要保人「客戶資料維護」檔留存通訊資料的E-mail、行動電話，以「E-mail」、「簡訊」、「紙本信函」【依序擇一】寄發。2.要保人無留存E-mail、行動電話者，則以要保人最新保單的收費地址寄送「紙本信函」。3.以mail給付科-黃心蓁進行後續或紙本補發。",["docs"]],
+["10","我的資產總覽","保單尚有款項未領取，提供客服線上服務、留言板專人聯絡及給付科專線三種申請方式。","3.您投保之保單尚有款項未領取，為加速款項給付，提供您下列方式申請給付：(1) 撥打免費服務電話0800-083-083客服人員線上服務辦理。(2) 請直接於【留言板】留下您的匯款帳號及聯繫方式，將有專人與您聯繫。(3) 若您欲了解詳細相關資訊，請來電諮詢02-27583099分機3230保戶服務部-給付科查詢，我們將竭誠為您服務。","確認保戶有無應付未付未領，取得匯款帳號，照會給付科給付",["asset"]],
+["11","保單查詢-保單價值-月保單價值","月保單價值查詢超出二年範圍，其他需求洽客服專線。","月保價查詢僅提供二年內資料，若有其他需求請洽本公司免費服務專線0800-083083","線上受理補發月保單價值",["value"]],
+["12","保單繳費-信用卡效期更新","不同要保人使用同一卡號授權時不可執行效期變更","信用卡卡號末四碼{{value1}}授權扣款之保單要保人非同一人，請來電0800-083-083由專人為您服務。","確認保戶欲更改保單之要保人是否同一人",["ccard"]],
+["13","授權申請","授權申請聯絡資料頁，欲選擇的行動電話或 Email 不在選單列表，須先更新保單留存資料。","若您欲變更之行動電話、Email不在選單列表，需先更新保單留存行動電話、email。您可來電本公司客服中心0800-083-083變更或透過您的服務人員協助辦理。","協助保戶線上更新保單留存行動電話、email",["auth"]],
+["14","契約變更","未申請線上變更授權，無法於保戶專區辦理契約變更。","您尚未申請線上變更授權，無法於保戶專區辦理契約變更，請先開通線上變更授權，或來電0800-083-083。",OUT,["chg","member"]],
+["15","契約變更","該保單目前已在辦理契約變更或理賠，無法再次受理。","該保單目前已在辦理<契約變更/理賠>無法再次受理，若有任何問題請與您的服務人員聯絡或來電保戶服務專線0800-083-083諮詢。","因該保單理賠或變更受理中，需等前次理賠或變更完成，再行提出申請，或照會業務員協助紙本送件",["chg","loan"]],
+["16","契約變更-單次追加/部分提領","單次追加超額保險費，或保單價值部分提領參考金額，超過新台幣 100萬元。","交易金額超過上限台幣100萬元，請透過書面文件申請，或與您的服務人員聯絡或與本公司客服中心聯絡。","降低申請額度、紙本送件申請，或照會業務員協助服務",["c-topup","c-wd"]],
+["17","契約變更-復效","客戶辦理復效停效保單，若系統日-停效日>6個月","1. 保單停效已逾六個月須以書面文件辦理復效；您可洽詢服務人員或來電保戶服務專線0800-083-083諮詢。2. 復效使用文件可至官網首頁>保戶服務>各類表單下載>保單變更填寫。","停效逾六個月須以書面文件，請提供保戶申請文件或照會業務員協助處理",["c-reinst"]],
+["18","契約變更-復效","要保人與任一被保險人不同，須以書面文件辦理復效。","要、被保險人不同人須以書面文件辦理復效；您可洽詢服務人員或來電保戶服務專線0800-083-083諮詢。","引導紙本送件申請，或照會業務員協助服務",["c-reinst"]],
+["19","契約變更-繳別變更","客戶進行繳別變更但該保單目前屬於墊繳狀態","本保單目前天數墊繳中，無法線上執行繳別變更，請與您的服務人員聯絡或請洽客服專線0800-083-083。","需以書面文件提出申請，請提供保戶申請文件或照會業務員服務",["c-mode"]],
+["20","保單借款","未申請線上變更授權，無法於保戶專區辦理保單借款。","您尚未申請線上變更授權，無法於保戶專區辦理保單借款，請先開通線上變更授權，或來電0800-083-083。",OUT,["loan","member"]],
+["21","保單借款","本次實付金額超過線上保單借款上限新台幣 100萬元，無法線上申辦，須改書面。","本次實付金額大於線上申請保單借款上限台幣100萬元，無法線上申辦，請以書面文件申請，可與您的服務人員或本公司客服中心聯絡。","引導紙本送件申請，或照會業務員協助服務",["loan"]],
+["22","電子單據","未申請線上變更授權，無法於保戶專區辦理電子單據申請。","您尚未申請線上變更授權，無法於保戶專區辦理電子單據申請，請先開通線上變更授權，或來電0800-083-083。",OUT,["ebill","member"]],
+["23","設定-行動電話/Email變更","「檢核行動電話Email是否存在於保單」API（API00109）回傳失敗，輸入的資料與任一保單留存資料不符","您輸入的行動電話或Email與任一保單留存之資料不相符，請重新輸入。如需變更保單行動電話或Email，請致電本公司客服中心0800-083-083更新資料。","註冊會員之手機、email需與保戶任一保單相同，請線上協助變更保單手機、email，並eip > 遠雄後台 > 保戶網站帳號管理進行更新",["contact"]],
+["24","設定-行動電話/Email變更","變更前「行動電話」為空 且 變更後「行動電話」未填寫：顯示錯誤訊息","「您註冊時未留存行動電話，請同時辦理變更，或來電本公司客服中心 0800-083-083 更新資料。」",REG.replace("空值或非正規","空值"),["contact"]],
+["25","設定-行動電話/Email變更","變更前「Email」為空 且 變更後「Email」未填寫：顯示錯誤訊息","您註冊時未留存Email，請先使用「行動電話/Email變更」功能新增Email，或來電本公司客服中心 0800-083-083 更新資料。",REG.replace("空值或非正規","空值"),["contact"]],
+["—","OTP驗證通則","進入 OTP 驗證頁時，保戶註冊檔中既沒有留存行動電話，也沒有留存 Email，無法選擇任何驗證方式。系統顯示錯誤訊息，保戶點選「確定」後回到「登入」頁面。","您註冊時未留存行動電話及 Email，請來電客服 0800-083-083 更新資料。",REG,["otp","forgot"]]
+];
+const QAK=r=>[r[1],r[2],r[3],r[4]].join(' ').toLowerCase();
+const SIM=[["登入","登入／註冊／忘記密碼","發送驗證碼、沿用舊密碼、變更密碼"],["我的保單","保單總覽","停損/停利設定送出申請"],["保單繳費","信用卡效期更新","發送驗證碼"],["保單變更/貸款","授權申請","設定授權銀行帳號"],["保單變更/貸款","契約變更／保單借款／電子單據","發送驗證碼"],["保單變更/貸款","文件補發","多數文件的申請送出"],["理賠／設定","線上理賠、密碼、手機Email、匯款帳戶","發送驗證碼"],["其餘查詢","進度、通知、資產、繳費查詢、全國繳費網、超商","可正常瀏覽"]];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const byId=Object.fromEntries(D.map(d=>[d.id,d]));
+const $=id=>document.getElementById(id);
+$("permtb").innerHTML=PERM.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td class="y">✓</td><td class="${r[3]?'y':'n'}">${r[3]?'✓':'✕'}</td></tr>`).join('');
+$("simtb").innerHTML=SIM.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+$("map").innerHTML=MAP.map(([h,ids])=>`<div class="col"><h3>${h}</h3>${ids.map(i=>`<a href="#${i}" data-go="${i}">${esc(byId[i].n.replace(/（.*?）/,''))}</a>`).join('')}${h==='保單變更/貸款'?'<a href="#" data-cat="契約變更項目">↳ 契約變更 19 個項目</a>':''}${h==='我的保單'?'<a href="#" data-cat="保單明細">↳ 保單明細各頁籤</a>':''}</div>`).join('');
+$("scen").innerHTML=SC.map(([t,i])=>`<button class="sc" type="button" data-go="${i}"><b>→</b><span>「${t}」</span></button>`).join('');
+let cat="全部";
+$("chips").innerHTML=["全部",...CATS].map(c=>`<button class="chip" type="button" data-c="${c}" aria-pressed="${c==='全部'}">${c}</button>`).join('');
+const hl=(t,ws)=>{let s=esc(t);ws.forEach(w=>{if(!w)return;const e=esc(w).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');s=s.replace(new RegExp(e,'gi'),m=>`<mark>${m}</mark>`)});return s};
+const TAG={auth:`<span class="tag t-auth">${A}</span>`,who:`<span class="tag t-who">${W}</span>`};
+const qaOf=id=>QA.filter(r=>r[5].includes(id));
+function qaBlock(d,ws){const rs=qaOf(d.id);if(!rs.length)return'';return `<h4>0800 系統訊息對應（管理科）</h4>${rs.map(r=>`<div class="q0"><p class="lb">QA #${r[0]}　${hl(r[2],ws)}</p><p><b>系統訊息：</b>${hl(r[3],ws)}</p><p><b>0800 處理：</b>${hl(r[4],ws)}</p></div>`).join('')}`}
+function card(d,ws){
+const tags=d.tags.map(t=>t==='sim'?`<span class="tag t-sim">模擬登入受限：${esc(d.sim)}</span>`:TAG[t]).join('');
+const L=a=>a.map(x=>`<li>${hl(x,ws)}</li>`).join('');
+const faq=d.f.length?`<h4>常見問題與建議回覆</h4><div class="faq">${d.f.map(([q,a,g])=>`<div class="qa${g?' g':''}"><p class="q">${hl(q,ws)}${g?' <span class="tag t-g">推測</span>':''}</p><p>${hl(a,ws)}</p></div>`).join('')}</div>`:'';
+return `<article class="card" id="${d.id}"><div class="cat">${d.c}</div><h3>${hl(d.n,ws)}</h3><p class="path">位置：<span>${hl(d.p,ws)}</span></p>${tags?`<div class="tags">${tags}</div>`:''}
+<div class="grid2"><div><h4>操作步驟</h4><ol>${L(d.s)}</ol></div><div>${d.l.length?`<h4>限制與檢核</h4><ul>${L(d.l)}</ul>`:''}</div></div>${faq}${qaBlock(d,ws)}<div class="src">出處：${d.src}</div></article>`}
+function render(){
+const raw=$("q").value.trim();const ws=raw.split(/\s+/).filter(Boolean);
+const list=D.filter(d=>{if(cat!=="全部"&&d.c!==cat)return false;if(!ws.length)return true;const hay=[d.n,d.p,d.k,d.c,...d.s,...d.l,...d.f.flat(),...qaOf(d.id).map(QAK)].join(' ').toLowerCase();return ws.every(w=>hay.includes(w.toLowerCase()))});
+$("cards").innerHTML=list.map(d=>card(d,ws)).join('');
+$("empty").hidden=list.length>0;
+const ql=QA.filter(r=>!ws.length||ws.every(w=>QAK(r).includes(w.toLowerCase())));
+$("qatb").innerHTML=ql.map(r=>`<tr><td data-l="序號">${r[0]}</td><td data-l="功能分類"><a href="#${r[5][0]}" data-go="${r[5][0]}">${hl(r[1],ws)}</a></td><td data-l="觸發情境">${hl(r[2],ws)}</td><td data-l="系統訊息">${hl(r[3],ws)}</td><td data-l="0800 後續處理作業" class="act">${hl(r[4],ws)}</td></tr>`).join('');
+$("qaempty").hidden=ql.length>0;
+$("qaTitle").textContent=ws.length?`0800 系統訊息對應 QA：${ql.length} 筆符合`:"0800 系統訊息對應 QA（管理科版）";
+$("cnt").textContent=`${list.length} / ${D.length} 項功能．QA ${ql.length} 筆`;
+$("cardsTitle").textContent=ws.length||cat!=="全部"?`功能速查卡：${cat!=="全部"?cat:''}${ws.length?'「'+raw+'」':''}`:'功能速查卡';
+}
+function go(id){
+if(id==="perm"||id==="qa0800"){$(id).scrollIntoView({behavior:"smooth"});return}
+$("q").value="";cat="全部";syncChips();render();
+const el=$(id);if(el){location.hash=id;el.scrollIntoView({behavior:"smooth",block:"start"})}}
+function syncChips(){document.querySelectorAll(".chip").forEach(b=>b.setAttribute("aria-pressed",b.dataset.c===cat))}
+document.addEventListener("click",e=>{
+const g=e.target.closest("[data-go]");if(g){e.preventDefault();go(g.dataset.go);return}
+const c=e.target.closest("[data-cat]");if(c){e.preventDefault();cat=c.dataset.cat;syncChips();render();$("cardsTitle").scrollIntoView({behavior:"smooth"});return}
+const ch=e.target.closest(".chip");if(ch){cat=ch.dataset.c;syncChips();render()}});
+let tmr;$("q").addEventListener("input",()=>{clearTimeout(tmr);tmr=setTimeout(()=>{render();if($("q").value.trim())(QA.some(r=>$("qatb").children.length)?$("qaTitle"):$("cardsTitle")).scrollIntoView({block:"start"})},250)});
+$("clr").addEventListener("click",()=>{$("q").value="";cat="全部";syncChips();render();$("q").focus()});
+render();
+const h=location.hash.slice(1);if(h&&byId[h])setTimeout(()=>$(h)?.scrollIntoView(),50);
+}
+</script>

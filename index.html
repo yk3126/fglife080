@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>fglife080 客服速查</title>
+<meta name="claude:search" content="客服速查入口網站，整合三個速查功能：RWD保戶專區功能說明與系統訊息QA、服展區域查詢、保價證明照會窗口查詢。使用者先在首頁選擇功能，對應的速查內容才會展開。頁首標示最後更新日期，頁尾註明維護者。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<style>
+/* ===== 要更新「最後更新日期」：改下面 index.html 內 id="updated" 那一行即可 ===== */
+:root{color-scheme:light dark;--bg:light-dark(#f3f5f8,#0e1116);--surface:light-dark(#fff,#171b22);--ink:light-dark(#141a22,#e9edf2);--mute:light-dark(#5b6472,#9ba5b3);--line:light-dark(#d8dee6,#2a313c);--accent:light-dark(#d7001f,#ff5a6a)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;display:flex;flex-direction:column}
+.top{background:var(--surface);border-top:5px solid var(--accent);border-bottom:1px solid var(--line);padding:10px max(16px,env(safe-area-inset-left,0px)) 10px max(16px,env(safe-area-inset-right,0px))}
+.top .in{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+.brand{display:flex;flex-direction:column;margin-right:auto}
+.brand a{color:inherit;text-decoration:none;font-size:20px;font-weight:900;line-height:1.2}
+.upd{font-size:13px;color:var(--mute)}
+.upd b{color:var(--ink);font-weight:700}
+nav{display:flex;flex-wrap:wrap;gap:6px}
+nav button{font:inherit;font-size:15px;padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+nav button:hover{border-color:var(--accent)}
+nav button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+nav button:focus-visible,.pick:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+main{flex:1;display:flex;flex-direction:column;min-height:0}
+.home{max-width:1080px;width:100%;margin:0 auto;padding:clamp(24px,5vw,56px) 16px}
+.home h1{font-size:clamp(24px,3.4vw,34px);font-weight:900;margin:0 0 4px}
+.home p.lead{color:var(--mute);margin:0 0 22px}
+.picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px}
+.pick{font:inherit;text-align:left;cursor:pointer;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:12px;padding:18px 18px 16px;display:flex;flex-direction:column;gap:6px}
+.pick:hover{border-color:var(--accent)}
+.pick .no{font-size:13px;color:var(--accent);font-weight:700;letter-spacing:.05em}
+.pick .t{font-size:21px;font-weight:900;line-height:1.3}
+.pick .d{font-size:14.5px;color:var(--mute)}
+.frame{flex:1;min-height:70vh;border:0;width:100%;display:block;background:var(--bg)}
+footer{font-size:12px;color:var(--mute);text-align:center;padding:8px 16px calc(8px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:var(--surface)}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <div class="brand">
+    <a href="#" data-go="">客服速查</a>
+    <span class="upd">最後更新日期：<b id="updated">2026/12/07</b></span>
+  </div>
+  <nav aria-label="選擇速查功能">
+    <button type="button" data-go="rwd" aria-pressed="false">RWD保戶專區</button>
+    <button type="button" data-go="area" aria-pressed="false">服展區域查詢</button>
+    <button type="button" data-go="pv" aria-pressed="false">保價證明照會窗口查詢</button>
+  </nav>
+</div></header>
+
+<main>
+  <section class="home" id="home">
+    <h1>請選擇要使用的速查功能</h1>
+    <p class="lead">點選下方功能後才會開啟對應的速查內容；也可以用上方按鈕隨時切換。</p>
+    <div class="picks">
+      <button class="pick" type="button" data-go="rwd"><span class="no">功能 1</span><span class="t">RWD保戶專區</span><span class="d">保戶專區各功能操作步驟、限制、常見問題，以及 0800 系統訊息對應 QA。</span></button>
+      <button class="pick" type="button" data-go="area"><span class="no">功能 2</span><span class="t">服展區域查詢</span><span class="d">輸入行政區、郵遞區號或整段地址，查出所屬服展服務區域。</span></button>
+      <button class="pick" type="button" data-go="pv"><span class="no">功能 3</span><span class="t">保價證明照會窗口查詢</span><span class="d">依保戶住所與保單通路（通訊處／保經／銀行／公司件），判斷保價證明的照會窗口。</span></button>
+    </div>
+  </section>
+  <iframe class="frame" id="frame" title="速查內容" hidden></iframe>
+</main>
+
+<footer>本網站由 Russell Lin 維護，所有權歸 Russell Lin 所有。</footer>
+
+<script>
+(function(){
+  var PAGES={rwd:'rwd.html',area:'area.html',pv:'pv.html'};
+  var TITLES={rwd:'RWD保戶專區',area:'服展區域查詢',pv:'保價證明照會窗口查詢'};
+  var frame=document.getElementById('frame'),home=document.getElementById('home');
+  function show(key){
+    var ok=PAGES.hasOwnProperty(key);
+    home.hidden=ok; frame.hidden=!ok;
+    if(ok){ if(frame.getAttribute('data-k')!==key){ frame.src=PAGES[key]; frame.setAttribute('data-k',key); frame.title=TITLES[key]; } }
+    document.title=(ok?TITLES[key]+'｜':'')+'fglife080 客服速查';
+    document.querySelectorAll('nav button').forEach(function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-go')===key?'true':'false'); });
+  }
+  document.addEventListener('click',function(e){
+    var b=e.target.closest('[data-go]'); if(!b) return;
+    e.preventDefault();
+    var k=b.getAttribute('data-go');
+    if(location.hash.slice(1)===k) show(k); else location.hash=k;
+  });
+  window.addEventListener('hashchange',function(){ show(location.hash.slice(1)); });
+  show(location.hash.slice(1));
+})();
+</script>
+</body>
+</html>

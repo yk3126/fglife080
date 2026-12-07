@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>服展區域查詢</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=DM+Mono:wght@400;500&display=swap">
+<style>
+:root {
+  --bg: #f1f4f8; --surface: #ffffff; --ink: #14202e; --muted: #566274; --line: #d3dae4; --focus: #1f5fbf;
+  --tp: #1f5fbf; --tp-fg: #1f5fbf;
+  --ty: #0b7566; --ty-fg: #0b7566;
+  --hc: #6c3fb8; --hc-fg: #6c3fb8;
+  --tc: #a35d00; --tc-fg: #a35d00;
+  --kh: #b3274f; --kh-fg: #b3274f;
+  --font-body: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", "Heiti TC", sans-serif;
+  --font-num: "DM Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e131a; --surface: #161d27; --ink: #e8edf3; --muted: #9aa6b5; --line: #2a3441; --focus: #7fb0ff;
+    --tp: #2f66bd; --tp-fg: #86b2ff;
+    --ty: #14806f; --ty-fg: #5fd0bd;
+    --hc: #7551c4; --hc-fg: #b9a0f2;
+    --tc: #a35d00; --tc-fg: #f0b45a;
+    --kh: #b8386a; --kh-fg: #f08bad;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e131a; --surface: #161d27; --ink: #e8edf3; --muted: #9aa6b5; --line: #2a3441; --focus: #7fb0ff;
+  --tp: #2f66bd; --tp-fg: #86b2ff;
+  --ty: #14806f; --ty-fg: #5fd0bd;
+  --hc: #7551c4; --hc-fg: #b9a0f2;
+  --tc: #a35d00; --tc-fg: #f0b45a;
+  --kh: #b8386a; --kh-fg: #f08bad;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-top: calc(28px + env(safe-area-inset-top, 0px)); padding-bottom: calc(56px + env(safe-area-inset-bottom, 0px));
+}
+.wrap { max-width: 1080px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
+.c-tp { --cc: var(--tp); --cf: var(--tp-fg); }
+.c-ty { --cc: var(--ty); --cf: var(--ty-fg); }
+.c-hc { --cc: var(--hc); --cf: var(--hc-fg); }
+.c-tc { --cc: var(--tc); --cf: var(--tc-fg); }
+.c-kh { --cc: var(--kh); --cf: var(--kh-fg); }
+
+.wrap > header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; }
+h1 { margin: 0; font-size: 1.75rem; font-weight: 900; letter-spacing: .02em; text-wrap: balance; }
+.ver { color: var(--muted); font-size: .85rem; }
+.ver b { font-family: var(--font-num); font-weight: 500; color: var(--ink); }
+
+.search { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.field { position: relative; display: flex; align-items: center; }
+.field svg { position: absolute; left: 14px; width: 20px; height: 20px; color: var(--muted); pointer-events: none; }
+.field input { width: 100%; font: inherit; font-size: 1.15rem; padding: 13px 44px; background: var(--bg); color: var(--ink); border: 2px solid var(--line); border-radius: 8px; }
+.field input::placeholder { color: var(--muted); }
+.field input:focus-visible { outline: none; border-color: var(--focus); }
+.field button.clear { position: absolute; right: 8px; width: 32px; height: 32px; border: 0; border-radius: 6px; background: transparent; color: var(--muted); font-size: 1.25rem; cursor: pointer; line-height: 1; }
+.field button.clear:hover { background: var(--line); color: var(--ink); }
+.field button.clear:focus-visible, .chip:focus-visible, .dir button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.examples { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; color: var(--muted); font-size: .85rem; }
+.chip { font: inherit; font-size: .85rem; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 999px; padding: 3px 12px; cursor: pointer; }
+.chip:hover { border-color: var(--focus); }
+
+.hint { color: var(--muted); font-size: .9rem; margin: 0; }
+.miss { margin: 0; padding: 14px 16px; border: 1px dashed var(--line); border-radius: 8px; color: var(--muted); }
+.big { border: 1px solid var(--cc); border-radius: 10px; overflow: hidden; background: var(--surface); }
+.big .band { background: var(--cc); color: #fff; padding: 8px 18px; font-weight: 700; letter-spacing: .04em; display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.big .band span:first-child { opacity: .85; font-weight: 500; }
+.big .body { padding: 16px 18px 18px; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px 24px; }
+.big .city { color: var(--muted); font-size: .9rem; }
+.big .place { font-size: 2.1rem; font-weight: 900; line-height: 1.15; }
+.big .zip { font-family: var(--font-num); font-size: 2.1rem; font-weight: 500; color: var(--cf); line-height: 1.15; }
+.big .answer { flex-basis: 100%; font-size: 1.05rem; }
+.big .answer b { color: var(--cf); font-size: 1.35rem; font-weight: 900; }
+.multi-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-bottom: 8px; }
+.multi-head strong { font-size: 1.05rem; }
+.multi-head span { color: var(--muted); font-size: .9rem; }
+.rows { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 8px; }
+.row { display: grid; grid-template-columns: 3.4em 1fr auto; align-items: center; gap: 10px; padding: 10px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; min-width: 0; }
+.row .z { font-family: var(--font-num); color: var(--muted); font-variant-numeric: tabular-nums; }
+.row .p { min-width: 0; overflow-wrap: anywhere; }
+.row .p small { color: var(--muted); margin-right: 6px; }
+.pill { background: var(--cc); color: #fff; font-size: .8rem; font-weight: 700; padding: 2px 10px; border-radius: 999px; white-space: nowrap; }
+
+/* 保價證明照會 */
+.pv { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+.pv-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; }
+.pv-head h2 { margin: 0; font-size: 1.2rem; font-weight: 900; }
+.pv-head span { color: var(--muted); font-size: .85rem; }
+.step { display: grid; grid-template-columns: 7.5em 1fr; gap: 6px 12px; align-items: start; }
+.lab { font-weight: 700; padding-top: 6px; }
+.lab i { font-style: normal; font-family: var(--font-num); color: var(--muted); margin-right: 6px; }
+.seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.seg button { font: inherit; font-size: .95rem; padding: 6px 14px; min-height: 38px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; }
+.seg button:hover { border-color: var(--focus); }
+.seg button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); font-weight: 700; }
+.auto { grid-column: 2; margin: 0; color: var(--muted); font-size: .85rem; }
+.auto b { color: var(--ink); }
+.pvres { border: 1px solid var(--cc); border-radius: 10px; overflow: hidden; }
+.pvres .band { background: var(--cc); color: #fff; padding: 6px 16px; font-size: .85rem; font-weight: 500; letter-spacing: .04em; }
+.pvres .body { padding: 12px 16px 14px; }
+.pvres .unit { font-size: 2rem; font-weight: 900; color: var(--cf); line-height: 1.2; }
+.pvres .why { color: var(--muted); font-size: .92rem; margin-top: 2px; }
+.warn { margin: 10px 0 0; padding: 8px 12px; border-radius: 6px; background: var(--bg); font-size: .88rem; border-left: 3px solid var(--cc); }
+.agbox { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.agbox input { width: 100%; font: inherit; font-size: 1rem; padding: 8px 12px; background: var(--bg); color: var(--ink); border: 2px solid var(--line); border-radius: 8px; }
+.agbox input:focus-visible { outline: none; border-color: var(--focus); }
+.aglist { display: flex; flex-direction: column; gap: 8px; max-height: 320px; overflow-y: auto; }
+.agg h4 { margin: 0 0 4px; font-size: .82rem; font-weight: 700; color: var(--cf); display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
+.agg h4 .pill { font-size: .72rem; padding: 0 8px; }
+.agg div { display: flex; flex-wrap: wrap; gap: 6px; }
+.agg button { font: inherit; font-size: .9rem; padding: 4px 12px; min-height: 34px; border-radius: 6px; border: 1px solid var(--line); border-left: 3px solid var(--cc); background: var(--bg); color: var(--ink); cursor: pointer; }
+.agg button:hover { border-color: var(--cc); }
+.agg button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.agg button[aria-pressed="true"] { background: var(--cc); border-color: var(--cc); color: #fff; font-weight: 700; }
+.rules summary { cursor: pointer; color: var(--muted); font-size: .9rem; }
+.rules table { border-collapse: collapse; margin-top: 8px; width: 100%; font-size: .92rem; }
+.rules td { padding: 6px 8px; border-top: 1px solid var(--line); vertical-align: top; }
+.rules td:first-child { white-space: nowrap; font-weight: 700; color: var(--cf); width: 6.5em; }
+
+.filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.filters h2 { margin: 0 8px 0 0; font-size: 1rem; }
+.f { font: inherit; font-size: .9rem; font-weight: 500; padding: 5px 14px; border-radius: 6px; cursor: pointer; background: var(--surface); color: var(--ink); border: 1px solid var(--line); }
+.f .n { font-family: var(--font-num); color: var(--muted); margin-left: 6px; font-size: .8rem; }
+.f[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.f[aria-pressed="true"] .n { color: inherit; opacity: .75; }
+.f.sw { border-color: var(--cc); }
+.f:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+.dir { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 16px; align-items: start; }
+.dir.tpwide section.c-tp { grid-column: 1 / -1; }
+section.center { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; min-width: 0; transition: opacity .15s; }
+section.center.dim { opacity: .45; }
+section.center > header { background: var(--cc); color: #fff; padding: 10px 14px; display: flex; flex-direction: column; }
+section.center > header .rg { font-size: .78rem; opacity: .85; letter-spacing: .06em; }
+section.center > header h2 { margin: 0; font-size: 1.1rem; font-weight: 700; }
+.grp { padding: 10px 14px 14px; }
+.grp + .grp { border-top: 1px solid var(--line); }
+.grp h3 { margin: 0 0 8px; font-size: .9rem; color: var(--cf); font-weight: 700; }
+.grp ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 128px), 1fr)); gap: 6px; }
+.dir button { width: 100%; font: inherit; display: flex; justify-content: space-between; align-items: baseline; gap: 6px; padding: 6px 9px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; text-align: left; }
+.dir button:hover { border-color: var(--cc); }
+.dir button .zz { font-family: var(--font-num); font-size: .85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.dir button.hit { background: var(--cc); border-color: var(--cc); color: #fff; font-weight: 700; }
+.dir button.hit .zz { color: #fff; }
+.dir.has-hit button:not(.hit) { opacity: .55; }
+
+footer { color: var(--muted); font-size: .85rem; }
+
+@media (max-width: 520px) {
+  .big .place, .big .zip { font-size: 1.7rem; }
+  h1 { font-size: 1.5rem; }
+  .step { grid-template-columns: 1fr; }
+  .auto { grid-column: 1; }
+  .lab { padding-top: 0; }
+}
+@media (prefers-reduced-motion: reduce) { section.center { transition: none; } }
+.pv { display: none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>服展區域查詢</h1>
+    <div class="ver">依「全省服展各區服務區域表」<b>115/10/16</b> 版整理，共 <b id="total">0</b> 個行政區</div>
+  </header>
+
+  <div class="search">
+    <div class="field">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="q" type="search" inputmode="search" autocomplete="off" placeholder="輸入行政區、郵遞區號，或直接貼上整段地址" aria-label="搜尋行政區或郵遞區號">
+      <button class="clear" id="clear" type="button" aria-label="清除" hidden>×</button>
+    </div>
+    <div class="examples">
+      <span>試試看：</span>
+      <button class="chip" type="button" data-q="板橋區">板橋區</button>
+      <button class="chip" type="button" data-q="330">330</button>
+      <button class="chip" type="button" data-q="臺中市北屯區">臺中市北屯區</button>
+      <button class="chip" type="button" data-q="新竹縣竹北市光明六路">新竹縣竹北市光明六路</button>
+      <button class="chip" type="button" data-q="苗栗縣">苗栗縣</button>
+    </div>
+    <div id="result" aria-live="polite"><p class="hint">台與臺都可以輸入，地址不用先刪減，系統會自動找出行政區。</p></div>
+  </div>
+
+  <section class="pv" aria-labelledby="pvTitle">
+    <div class="pv-head"><h2 id="pvTitle">保價證明照會窗口</h2><span>要保人本人進線 080 索取保價證明（依更正版通知）</span></div>
+    <div class="step">
+      <div class="lab"><i>1</i>保戶住所</div>
+      <div class="seg" data-k="res"><button type="button" data-v="北">北區</button><button type="button" data-v="中">中區</button><button type="button" data-v="南">南區</button></div>
+      <p class="auto" id="resAuto"></p>
+    </div>
+    <div class="step">
+      <div class="lab"><i>2</i>保單通路</div>
+      <div class="seg" data-k="ch"><button type="button" data-v="通訊處">通訊處</button><button type="button" data-v="保經">保經</button><button type="button" data-v="銀行">銀行</button><button type="button" data-v="公司件">公司件</button></div>
+    </div>
+    <div class="step" id="agStep">
+      <div class="lab"><i>3</i>通訊處</div>
+      <div class="agbox">
+        <input id="ag" type="search" autocomplete="off" placeholder="輸入通訊處名稱，例如：忠孝、中翔" aria-label="輸入通訊處名稱">
+        <div id="agList" class="aglist"></div>
+      </div>
+    </div>
+    <div id="pvOut" aria-live="polite"></div>
+    <details class="rules">
+      <summary>照會窗口歸屬原則</summary>
+      <table>
+        <tr class="c-tp"><td>保服一科</td><td>新天地、新北的通訊處</td></tr>
+        <tr class="c-ty"><td>保服二科</td><td>保經通路</td></tr>
+        <tr class="c-hc"><td>保服三科</td><td>銀行通路、公司件、桃竹苗及東區通訊處</td></tr>
+        <tr class="c-tc"><td>台中保服</td><td>保戶住所在中區、中區通訊處</td></tr>
+        <tr class="c-kh"><td>高雄保服</td><td>保戶住所在南區、南區通訊處</td></tr>
+      </table>
+      <p class="hint" style="margin-top:8px">保戶住所在中區或南區時，以住所優先，不看通路。北區通訊處中，桃園、新竹列為桃竹苗（保服三科），其餘列為新天地／新北（保服一科）。</p>
+    </details>
+  </section>
+
+  <div class="filters" id="filters" role="group" aria-label="依服務區域篩選總表"></div>
+  <div class="dir" id="dir"></div>
+
+  <footer>原表標題列寫有「台南」，但表內沒有列出任何台南的行政區，因此查詢不到台南的資料；台南地址請洽承辦確認服務區域。</footer>
+</div>
+
+<script>
+(function () {
+  var CENTERS = [
+    { id: 'tp', short: '台北', name: '台北服務區域', region: '北區服務區域', groups: [
+      ['臺北市', [['中正區',100],['大同區',103],['中山區',104],['松山區',105],['大安區',106],['萬華區',108],['信義區',110],['士林區',111],['北投區',112],['內湖區',114],['南港區',115],['文山區',116]]],
+      ['新北市', [['板橋區',220],['汐止區',221],['新店區',231],['永和區',234],['中和區',235],['土城區',236],['樹林區',238],['鶯歌區',239],['三重區',241],['新莊區',242],['泰山區',243],['林口區',244],['蘆洲區',247],['五股區',248],['八里區',249],['淡水區',251]]]
+    ]},
+    { id: 'ty', short: '桃園', name: '桃園服務區域', region: '北區服務區域', groups: [
+      ['桃園市', [['中壢區',320],['桃園區',330],['龜山區',333],['八德區',334],['大園區',337],['蘆竹區',338]]]
+    ]},
+    { id: 'hc', short: '新竹', name: '新竹服務區域', region: '北區服務區域', groups: [
+      ['新竹市', [['新竹市',300]]],
+      ['新竹縣', [['竹北',302],['湖口',303],['新豐',304],['新埔',305],['寶山',308]]],
+      ['苗栗縣', [['頭份',351],['後龍',356],['苗栗',360],['造橋',361],['西湖',368]]]
+    ]},
+    { id: 'tc', short: '台中', name: '台中服務區域', region: '中區服務區域', groups: [
+      ['臺中市', [['中區',400],['東區',401],['南區',402],['西區',403],['北區',404],['北屯區',406],['西屯區',407],['南屯區',408]]],
+      ['彰化縣', [['彰化',500],['鹿港',505],['和美',508],['員林',510],['社頭',511],['永靖',512],['埔心',513],['溪湖',514],['田中',520],['田尾',522]]]
+    ]},
+    { id: 'kh', short: '高雄台東', name: '高雄、台南、台東服務區域', region: '南區服務區域', groups: [
+      ['高雄市', [['新興區',800],['前金區',801],['苓雅區',802],['鹽埕區',803],['鼓山區',804],['旗津區',805],['前鎮區',806],['三民區',807],['楠梓區',811],['小港區',812],['左營區',813],['仁武區',814],['大社區',815],['鳳山區',830]]],
+      ['臺東縣', [['臺東',950],['卑南',954]]]
+    ]}
+  ];
+
+  var ITEMS = [], CITIES = [];
+  CENTERS.forEach(function (c) {
+    c.count = 0;
+    c.groups.forEach(function (g) {
+      CITIES.push(g[0]);
+      g[1].forEach(function (it) {
+        ITEMS.push({ city: g[0], name: it[0], zip: it[1], center: c, key: g[0] + it[0] });
+        c.count++;
+      });
+    });
+  });
+
+  var $ = function (id) { return document.getElementById(id); };
+  var qEl = $('q'), resEl = $('result'), dirEl = $('dir'), clearEl = $('clear'), filtersEl = $('filters');
+  $('total').textContent = ITEMS.length;
+
+  function norm(s) {
+    return s.replace(/台/g, '臺')
+      .replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 65248); })
+      .replace(/\s+/g, '');
+  }
+
+  function search(raw) {
+    var q = norm(raw);
+    if (!q) return null;
+    var z = q.match(/^\d{1,5}/);
+    if (z) {
+      var p = z[0].slice(0, 3);
+      return ITEMS.filter(function (it) { return String(it.zip).indexOf(p) === 0; });
+    }
+    var cities = CITIES.filter(function (c) { return q.indexOf(c) > -1; });
+    var rest = cities.reduce(function (r, c) { return r.split(c).join(''); }, q);
+    return ITEMS.filter(function (it) {
+      if (cities.length && cities.indexOf(it.city) < 0) return false;
+      if (rest === '') return cities.length > 0;
+      var short = it.name.replace(/[區鄉鎮市]$/, '');
+      if (rest.length === 1) return it.name.indexOf(rest) === 0;
+      return it.name.indexOf(rest) > -1 || rest.indexOf(it.name) > -1 ||
+        (short.length >= 2 && rest.indexOf(short) > -1) ||
+        (!cities.length && it.city.indexOf(rest) > -1);
+    });
+  }
+
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+  function renderResult(list, raw) {
+    if (list === null) {
+      resEl.innerHTML = '<p class="hint">台與臺都可以輸入，地址不用先刪減，系統會自動找出行政區。</p>';
+      return;
+    }
+    if (!list.length) {
+      var isZip = /^\d/.test(norm(raw));
+      resEl.innerHTML = '<p class="miss">' + (isZip ? '表中沒有這個郵遞區號。' : '找不到符合的行政區。') + '請檢查輸入，或從下方總表直接點選。</p>';
+      return;
+    }
+    if (list.length === 1) {
+      var it = list[0], c = it.center;
+      resEl.innerHTML =
+        '<div class="big c-' + c.id + '">' +
+          '<div class="band"><span>' + esc(c.region) + '</span><span>' + esc(c.name) + '</span></div>' +
+          '<div class="body">' +
+            '<div><div class="city">' + esc(it.city) + '</div><div class="place">' + esc(it.name) + '</div></div>' +
+            '<div class="zip">' + it.zip + '</div>' +
+            '<div class="answer">歸屬：<b>' + esc(c.name) + '</b></div>' +
+          '</div>' +
+        '</div>';
+      return;
+    }
+    var set = {};
+    list.forEach(function (it) { set[it.center.id] = it.center; });
+    var ids = Object.keys(set);
+    var sum = ids.length === 1 ? '全部歸屬' + set[ids[0]].name : '分屬 ' + ids.length + ' 個服務區域';
+    var html = '<div class="multi-head"><strong>找到 ' + list.length + ' 個行政區</strong><span>' + esc(sum) + '</span></div><ul class="rows">';
+    list.forEach(function (it) {
+      html += '<li class="row c-' + it.center.id + '"><span class="z">' + it.zip + '</span>' +
+        '<span class="p"><small>' + esc(it.city) + '</small>' + esc(it.name) + '</span>' +
+        '<span class="pill">' + esc(it.center.short) + '</span></li>';
+    });
+    resEl.innerHTML = html + '</ul>';
+  }
+
+  function renderDir() {
+    var html = '';
+    CENTERS.forEach(function (c) {
+      html += '<section class="center c-' + c.id + '" data-c="' + c.id + '"><header><span class="rg">' + esc(c.region) + '</span><h2>' + esc(c.name) + '</h2></header>';
+      c.groups.forEach(function (g) {
+        html += '<div class="grp"><h3>' + esc(g[0]) + '</h3><ul>';
+        g[1].forEach(function (it) {
+          html += '<li><button type="button" data-key="' + esc(g[0] + it[0]) + '"><span>' + esc(it[0]) + '</span><span class="zz">' + it[1] + '</span></button></li>';
+        });
+        html += '</ul></div>';
+      });
+      html += '</section>';
+    });
+    dirEl.innerHTML = html;
+  }
+
+  function renderFilters() {
+    var html = '<h2>總表</h2><button class="f" type="button" data-f="all" aria-pressed="true">全部<span class="n">' + ITEMS.length + '</span></button>';
+    CENTERS.forEach(function (c) {
+      html += '<button class="f sw c-' + c.id + '" type="button" data-f="' + c.id + '" aria-pressed="false">' + esc(c.short) + '<span class="n">' + c.count + '</span></button>';
+    });
+    filtersEl.innerHTML = html;
+  }
+
+  function highlight(list) {
+    var keys = {}, cs = {};
+    (list || []).forEach(function (it) { keys[it.key] = 1; cs[it.center.id] = 1; });
+    var has = list && list.length > 0;
+    dirEl.classList.toggle('has-hit', !!has);
+    dirEl.querySelectorAll('button[data-key]').forEach(function (b) {
+      b.classList.toggle('hit', !!keys[b.getAttribute('data-key')]);
+    });
+    dirEl.querySelectorAll('section.center').forEach(function (s) {
+      s.classList.toggle('dim', !!has && !cs[s.getAttribute('data-c')]);
+    });
+  }
+
+  /* 保價證明照會單位 */
+  var S = { res: null, auto: null, ch: null, ag: null }, lastList = null;
+  var UNITS = { s1: ['保服一科', 'tp'], s2: ['保服二科', 'ty'], s3: ['保服三科', 'hc'], tc: ['台中保服', 'tc'], kh: ['高雄保服', 'kh'] };
+  /* 通訊處一覽：依照會窗口分組 */
+  var AG_GROUPS = [
+    { name: '北區（新天地、新北）', u: 's1', list: ['忠孝','忠諭','忠愛','興宜','興和','德冠','興盛','萬盛','太邑','德威','賀盛','佳青','北直','璟達','貿盛','豊盛','新北','長鳴','長盛'] },
+    { name: '北區（桃竹苗）', u: 's3', list: ['桃園','新竹'] },
+    { name: '東區', u: 's3', list: ['宜蘭','展宏','花直','東山','東青'] },
+    { name: '中區', u: 'tc', list: ['中翔','仲雄','岷高','岷湛','中喬','翊聖','中直'] },
+    { name: '南區', u: 'kh', list: ['南直','嘉直','聖翔','榕淇','高直','澎湖','孟佳','文雄','高孟','正佳','屏淞'] }
+  ];
+  var OFFICES = {};
+  AG_GROUPS.forEach(function (g) { g.list.forEach(function (n) { OFFICES[n] = g; }); });
+  function agNorm(s) { return s.replace(/\s+/g, '').replace(/豐/g, '豊').replace(/臺/g, '台').replace(/通訊處$/, '').replace(/處$/, ''); }
+  var pvEl = document.querySelector('.pv'), agEl = $('ag'), agListEl = $('agList');
+
+  function renderAgList() {
+    var q = agNorm(agEl.value), html = '';
+    AG_GROUPS.forEach(function (g) {
+      var hit = q ? g.list.filter(function (n) { return n.indexOf(q) > -1 || q.indexOf(n) > -1; }) : g.list;
+      if (!hit.length) return;
+      var un = UNITS[g.u];
+      html += '<div class="agg c-' + un[1] + '"><h4>' + esc(g.name) + '<span class="pill">' + un[0] + '</span></h4><div>';
+      hit.forEach(function (n) {
+        html += '<button type="button" data-ag="' + esc(n) + '" aria-pressed="' + (S.ag === n ? 'true' : 'false') + '">' + esc(n) + '</button>';
+      });
+      html += '</div></div>';
+    });
+    agListEl.innerHTML = html || '<p class="miss">一覽表中沒有這個通訊處名稱。</p>';
+  }
+
+  agEl.addEventListener('input', function () {
+    var q = agNorm(agEl.value);
+    if (!q) { S.ag = null; }
+    else {
+      var hits = Object.keys(OFFICES).filter(function (n) { return n.indexOf(q) > -1 || q.indexOf(n) > -1; });
+      var exact = OFFICES[q] ? q : (hits.length === 1 ? hits[0] : null);
+      S.ag = exact;
+      if (exact) S.ch = '通訊處';
+    }
+    renderPv();
+  });
+  agListEl.addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-ag]');
+    if (!b) return;
+    var n = b.getAttribute('data-ag');
+    if (S.ag === n) { S.ag = null; agEl.value = ''; }
+    else { S.ag = n; S.ch = '通訊處'; agEl.value = n; }
+    renderPv();
+  });
+
+  function updateRes(list) {
+    if (list && list.length) {
+      var rs = {};
+      list.forEach(function (it) { rs[it.center.region.charAt(0)] = 1; });
+      var k = Object.keys(rs);
+      if (k.length === 1) {
+        S.res = k[0];
+        S.auto = list.length === 1 ? list[0].city + list[0].name : qEl.value.trim();
+        return;
+      }
+    }
+    if (S.auto) { S.res = null; S.auto = null; }
+  }
+
+  function decide() {
+    var notes = [], chUnit = null, chWhy = '';
+    if (S.ch === '保經') { chUnit = 's2'; chWhy = '保經通路'; }
+    else if (S.ch === '銀行') { chUnit = 's3'; chWhy = '銀行通路'; }
+    else if (S.ch === '公司件') { chUnit = 's3'; chWhy = '公司件'; }
+    else if (S.ch === '通訊處' && S.ag) { chUnit = OFFICES[S.ag].u; chWhy = S.ag + '通訊處（' + OFFICES[S.ag].name + '）'; }
+    if (S.res === '中' || S.res === '南') {
+      var u = S.res === '中' ? 'tc' : 'kh';
+      if (chUnit && chUnit !== u) notes.push('住所在' + S.res + '區優先於通路，不依' + chWhy + '轉' + UNITS[chUnit][0] + '。');
+      return { u: u, why: '保戶住所在' + S.res + '區', notes: notes };
+    }
+    if (!chUnit) return null;
+    if (!S.res && chUnit !== 'tc' && chUnit !== 'kh') notes.push('尚未確認保戶住所：若住所在中區或南區，改由台中／高雄保服照會。');
+    return { u: chUnit, why: chWhy + (S.res === '北' ? '，保戶住所在北區' : ''), notes: notes };
+  }
+
+  function renderPv() {
+    pvEl.querySelectorAll('.seg').forEach(function (seg) {
+      var k = seg.getAttribute('data-k');
+      seg.querySelectorAll('button').forEach(function (b) {
+        b.setAttribute('aria-pressed', S[k] === b.getAttribute('data-v') ? 'true' : 'false');
+      });
+    });
+    $('agStep').hidden = !!S.ch && S.ch !== '通訊處';
+    renderAgList();
+    var a = $('resAuto'), typed = qEl.value.trim();
+    if (S.auto) a.innerHTML = '已依上方地址 <b>' + esc(S.auto) + '</b> 自動帶入';
+    else if (typed && lastList && !lastList.length) a.textContent = '總表查無此地址（例如台南），請手動選擇住所區域。';
+    else if (typed && lastList && lastList.length) a.textContent = '查詢結果跨多個區域，請手動選擇住所區域。';
+    else a.textContent = '在上方輸入地址可自動帶入，或直接點選。';
+
+    var out = $('pvOut'), d = decide();
+    if (!d) {
+      out.innerHTML = '<p class="hint">' + (S.ch === '通訊處' ? '請輸入或點選通訊處名稱。' : '住所在北區或未知時，請選擇保單通路，或直接輸入通訊處名稱。') + '</p>';
+      return;
+    }
+    var un = UNITS[d.u];
+    var html = '<div class="pvres c-' + un[1] + '"><div class="band">保價證明照會窗口</div><div class="body">' +
+      '<div class="unit">' + un[0] + '</div><div class="why">判斷依據：' + esc(d.why) + '</div>';
+    d.notes.forEach(function (n) { html += '<p class="warn">' + esc(n) + '</p>'; });
+    out.innerHTML = html + '</div></div>';
+  }
+
+  pvEl.addEventListener('click', function (e) {
+    var b = e.target.closest('.seg button');
+    if (!b) return;
+    var k = b.closest('.seg').getAttribute('data-k'), v = b.getAttribute('data-v');
+    S[k] = S[k] === v ? null : v;
+    if (k === 'res') S.auto = null;
+    if (k === 'ch' && S.ch !== '通訊處') { S.ag = null; agEl.value = ''; }
+    renderPv();
+  });
+
+  function run() {
+    var raw = qEl.value;
+    clearEl.hidden = !raw;
+    var list = search(raw);
+    lastList = list;
+    renderResult(list, raw);
+    highlight(list);
+    updateRes(list);
+    renderPv();
+  }
+
+  var activeFilter = 'all';
+  function applyFilter() {
+    dirEl.querySelectorAll('section.center').forEach(function (s) {
+      s.hidden = activeFilter !== 'all' && s.getAttribute('data-c') !== activeFilter;
+    });
+    filtersEl.querySelectorAll('.f').forEach(function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-f') === activeFilter ? 'true' : 'false');
+    });
+    dirEl.classList.toggle('tpwide', activeFilter === 'all' || activeFilter === 'tp');
+  }
+
+  function scrollToSearch() {
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    try { qEl.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' }); } catch (e) {}
+  }
+
+  qEl.addEventListener('input', run);
+  clearEl.addEventListener('click', function () { qEl.value = ''; run(); qEl.focus(); });
+  document.querySelector('.examples').addEventListener('click', function (e) {
+    var b = e.target.closest('.chip');
+    if (!b) return;
+    qEl.value = b.getAttribute('data-q');
+    run();
+  });
+  dirEl.addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-key]');
+    if (!b) return;
+    qEl.value = b.getAttribute('data-key');
+    run();
+    scrollToSearch();
+  });
+  filtersEl.addEventListener('click', function (e) {
+    var b = e.target.closest('.f');
+    if (!b) return;
+    activeFilter = b.getAttribute('data-f');
+    applyFilter();
+  });
+
+  renderDir();
+  renderFilters();
+  applyFilter();
+  run();
+})();
+</script>
+</body>
+</html>
