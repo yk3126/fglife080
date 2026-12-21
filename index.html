@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <title>fglife080 客服速查</title>
-<meta name="claude:search" content="客服速查入口網站，整合三個速查功能：RWD保戶專區功能說明與系統訊息QA、服展區域查詢、保價證明照會窗口查詢。使用者先在首頁選擇功能，對應的速查內容才會展開。頁首標示最後更新日期，頁尾註明維護者。">
+<meta name="claude:search" content="客服速查入口網站，整合四個速查功能：RWD保戶專區功能說明與系統訊息QA、服展區域查詢、保價證明照會窗口查詢、續期保費專屬虛擬帳號。使用者先在首頁選擇功能，對應的速查內容才會展開。頁首標示最後更新日期，頁尾註明維護者。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
 <style>
@@ -44,12 +44,13 @@ footer{font-size:12px;color:var(--mute);text-align:center;padding:8px 16px calc(
 <header class="top"><div class="in">
   <div class="brand">
     <a href="#" data-go="">客服速查</a>
-    <span class="upd">最後更新日期：<b id="updated">2026/12/07</b></span>
+    <span class="upd">最後更新日期：<b id="updated">2026/12/21</b></span>
   </div>
   <nav aria-label="選擇速查功能">
     <button type="button" data-go="rwd" aria-pressed="false">RWD保戶專區</button>
     <button type="button" data-go="area" aria-pressed="false">服展區域查詢</button>
     <button type="button" data-go="pv" aria-pressed="false">保價證明照會窗口查詢</button>
+    <button type="button" data-go="vat" aria-pressed="false">續期保費-專屬虛擬帳號</button>
   </nav>
 </div></header>
 
@@ -61,6 +62,7 @@ footer{font-size:12px;color:var(--mute);text-align:center;padding:8px 16px calc(
       <button class="pick" type="button" data-go="rwd"><span class="no">功能 1</span><span class="t">RWD保戶專區</span><span class="d">保戶專區各功能操作步驟、限制、常見問題，以及 0800 系統訊息對應 QA。</span></button>
       <button class="pick" type="button" data-go="area"><span class="no">功能 2</span><span class="t">服展區域查詢</span><span class="d">輸入行政區、郵遞區號或整段地址，查出所屬服展服務區域。</span></button>
       <button class="pick" type="button" data-go="pv"><span class="no">功能 3</span><span class="t">保價證明照會窗口查詢</span><span class="d">依保戶住所與保單通路（通訊處／保經／銀行／公司件），判斷保價證明的照會窗口。</span></button>
+      <button class="pick" type="button" data-go="vat"><span class="no">功能 4</span><span class="t">續期保費-專屬虛擬帳號</span><span class="d">虛擬帳號規則與解碼、續期繳費方式、400 補發／清償自墊簡訊操作、系統提示語、官網繳費方式顯示。</span></button>
     </div>
   </section>
   <iframe class="frame" id="frame" title="速查內容" hidden></iframe>
@@ -70,8 +72,8 @@ footer{font-size:12px;color:var(--mute);text-align:center;padding:8px 16px calc(
 
 <script>
 (function(){
-  var PAGES={rwd:'rwd.html',area:'area.html',pv:'pv.html'};
-  var TITLES={rwd:'RWD保戶專區',area:'服展區域查詢',pv:'保價證明照會窗口查詢'};
+  var PAGES={rwd:'rwd.html',area:'area.html',pv:'pv.html',vat:'vat.html'};
+  var TITLES={rwd:'RWD保戶專區',area:'服展區域查詢',pv:'保價證明照會窗口查詢',vat:'續期保費-專屬虛擬帳號'};
   var frame=document.getElementById('frame'),home=document.getElementById('home');
   function show(key){
     var ok=PAGES.hasOwnProperty(key);

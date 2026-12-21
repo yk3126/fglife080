@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>續期保費-專屬虛擬帳號</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=DM+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#f1f4f8;--surface:#fff;--ink:#14202e;--muted:#566274;--line:#d3dae4;--focus:#1f5fbf;
+  --accent:#d7001f;--soft:#fff4f5;--note:#a35d00;--notebg:#fff6e6;--ok:#0b7566;
+  --font-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei","Heiti TC",sans-serif;
+  --font-num:"DM Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0e131a;--surface:#161d27;--ink:#e8edf3;--muted:#9aa6b5;--line:#2a3441;--focus:#7fb0ff;
+  --accent:#ff5a6a;--soft:#2a1a1e;--note:#f0b45a;--notebg:#2a2214;--ok:#5fd0bd;color-scheme:dark}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.65;
+  padding:calc(24px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(56px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.wrap{max-width:1080px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+header.h{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 16px}
+h1{margin:0;font-size:1.7rem;font-weight:900;letter-spacing:.02em}
+.ver{color:var(--muted);font-size:.85rem}
+.lead{margin:0;color:var(--muted)}
+.num{font-family:var(--font-num)}
+code,.code{font-family:var(--font-num);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:0 5px;font-size:.92em;white-space:nowrap}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px}
+.field{position:relative;display:flex;align-items:center}
+.field input{width:100%;font:inherit;font-size:1.1rem;padding:12px 44px 12px 14px;background:var(--bg);color:var(--ink);border:2px solid var(--line);border-radius:8px}
+.field input:focus-visible{outline:none;border-color:var(--focus)}
+.field button{position:absolute;right:8px;width:32px;height:32px;border:0;border-radius:6px;background:transparent;color:var(--muted);font-size:1.2rem;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center;color:var(--muted);font-size:.85rem}
+.chip{font:inherit;font-size:.85rem;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:3px 12px;cursor:pointer;text-decoration:none}
+.chip:hover{border-color:var(--focus)}
+.chip:focus-visible,.field button:focus-visible,summary:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+nav.toc{display:flex;flex-wrap:wrap;gap:8px}
+h2{margin:8px 0 0;font-size:1.3rem;font-weight:900;padding-left:10px;border-left:5px solid var(--accent);scroll-margin-top:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.card h3{margin:0 0 6px;font-size:1.08rem;font-weight:900}
+.card p{margin:6px 0}
+.card ul,.card ol{margin:6px 0;padding-left:1.3em}
+.card li{margin:2px 0}
+.say{display:block;font-size:.85rem;color:var(--accent);font-weight:700;margin-bottom:2px}
+.path{display:block;font-family:var(--font-num);font-size:.86rem;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 10px;margin:6px 0;white-space:normal}
+.tag{display:inline-block;font-size:.75rem;font-weight:700;border-radius:4px;padding:0 6px;margin-right:4px;vertical-align:1px;border:1px solid currentColor}
+.t-new{color:var(--accent)}
+.t-q{color:var(--note)}
+.note{background:var(--notebg);border-left:4px solid var(--note);border-radius:6px;padding:8px 12px;margin:8px 0;font-size:.92rem}
+.sms{background:var(--soft);border-radius:8px;padding:8px 12px;margin:6px 0;font-size:.92rem}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{border:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+th{background:var(--bg);font-weight:700;white-space:nowrap}
+tr.new td{color:var(--accent)}
+.src{color:var(--muted);font-size:.8rem;margin-top:8px}
+details.card summary{cursor:pointer;font-weight:900;font-size:1.05rem}
+details.card[open] summary{margin-bottom:8px}
+.dec{display:flex;flex-direction:column;gap:10px}
+.dec .out{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.dec .seg{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.dec .seg b{display:block;font-size:.78rem;color:var(--muted);font-weight:500}
+.dec .seg span{font-size:1.05rem;font-weight:700}
+.dec .msg{margin:0;font-weight:700}
+.dec .msg.bad{color:var(--accent)}
+.dec .msg.good{color:var(--ok)}
+.miss{padding:14px 16px;border:1px dashed var(--line);border-radius:8px;color:var(--muted)}
+mark{background:#ffe066;color:#000;border-radius:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="h">
+  <h1>續期保費－專屬虛擬帳號</h1>
+  <span class="ver">上線日 115/12/05｜繳費方法依「5-11 繳費方法及優惠方式」115/12/17 修訂版</span>
+</header>
+<p class="lead">整理自三份文件：〈續期保費-專屬虛擬帳號相關作業需求上線通知〉、〈…官網上線通知〉、〈5-11 繳費方法及優惠方式〉。<span class="tag t-new">新</span>為本次上線新增或變更；<span class="tag t-q">待確認</span>為文件間說法不一致、需向權責單位確認。</p>
+
+<div class="panel">
+  <div class="field">
+    <input id="q" type="text" placeholder="搜尋：客戶說法、提示語、收費代號、銀行…（例：五萬、自墊、Z72P000）" aria-label="搜尋本頁內容" autocomplete="off">
+    <button type="button" id="clr" aria-label="清除搜尋" hidden>×</button>
+  </div>
+  <div class="chips">常用：
+    <button class="chip" type="button" data-q="通知單遺失">通知單遺失</button>
+    <button class="chip" type="button" data-q="超商">超商繳費</button>
+    <button class="chip" type="button" data-q="自墊">清償自墊</button>
+    <button class="chip" type="button" data-q="保單狀態、類型不符合">保單狀態、類型不符合</button>
+    <button class="chip" type="button" data-q="手續費">手續費</button>
+    <button class="chip" type="button" data-q="外幣">外幣</button>
+  </div>
+  <p class="miss" id="none" hidden>找不到符合的內容，換個關鍵字試試（例如「條碼」「帳號」「5萬」）。</p>
+</div>
+
+<nav class="toc" aria-label="本頁目錄">
+  <a class="chip" href="#s-say">客戶怎麼說</a>
+  <a class="chip" href="#s-rule">帳號規則／解碼</a>
+  <a class="chip" href="#s-pay">續期繳費方式</a>
+  <a class="chip" href="#s-sys">400 系統操作</a>
+  <a class="chip" href="#s-msg">系統提示語</a>
+  <a class="chip" href="#s-web">官網變更</a>
+  <a class="chip" href="#s-first">首期保費</a>
+  <a class="chip" href="#s-fx">外幣／投資型匯款</a>
+</nav>
+
+<!-- ============ 1 客戶說法 ============ -->
+<section data-sec>
+<h2 id="s-say">客戶怎麼說 → 怎麼處理</h2>
+<div class="grid">
+  <div class="card"><span class="say">「繳費通知單不見了／沒收到，我要繳保費」</span>
+    <h3>發送專屬虛擬帳號簡訊 <span class="tag t-new">新</span></h3>
+    <p>繳費通知單補發作業 → 列印選項 <b>4 發送虛擬帳號</b>（僅續期保費，台／外幣皆可）。簡訊即時發送，客戶用 ATM／網銀轉帳到 <b>822 中國信託</b> 的 14 碼帳號。</p>
+    <p>要紙本或 Email：選項 1 補發／2 重發。</p>
+  </div>
+  <div class="card"><span class="say">「我想去超商繳／可以傳條碼給我嗎」</span>
+    <h3>發送電子行動條碼簡訊</h3>
+    <p>列印選項 <b>3 電子行動條碼</b>。限<b>台幣、保費 5 萬元以下</b>，限 7-11、全家、OK、萊爾富。<span class="tag t-new">新</span>本次起 <b>CD（信用卡）及 ET（自動轉帳）件</b> 5 萬以下也可索取。</p>
+    <p>月繳件會產生多期簡訊條碼。超過 5 萬請改用虛擬帳號或郵局。</p>
+  </div>
+  <div class="card"><span class="say">「我要還自動墊繳的錢」</span>
+    <h3>清償自墊簡訊發送作業 <span class="tag t-new">新</span></h3>
+    <p>從 <b>27.自墊本息試算</b> 按 <b>F8</b> 直接帶入，或走補發作業選單 10。可選 1 虛擬帳號（台／外幣）或 2 行動條碼（限台幣、5 萬以內）。</p>
+  </div>
+  <div class="card"><span class="say">「你們之前給我的帳號是哪個？我上次繳了沒？」</span>
+    <h3>虛擬帳號發送歷史查詢 <span class="tag t-new">新</span></h3>
+    <p>保費管理系統 → 查詢作業 → <b>18</b>。可用要保人 ID、保單號碼或虛擬帳號查；有入帳者「銷帳日期」會顯示銀行入帳檔的繳費日期。</p>
+  </div>
+  <div class="card"><span class="say">「我轉帳轉不進去／被退回」</span>
+    <h3>帳號與金額要完全對</h3>
+    <p>專屬虛擬帳號最後一碼是<b>金額檢核碼</b>，帳號打錯或金額不符都<b>無法入帳</b>。請客戶核對 14 碼帳號、行庫 822 及「應繳金額」。</p>
+    <p>ATM／網銀手續費 15 元<b>不要</b>從保費中扣除，以免產生補費。</p>
+  </div>
+  <div class="card"><span class="say">「我是自動轉帳／信用卡，可以自己轉帳繳嗎？」</span>
+    <h3>可以，但會失去轉帳優惠</h3>
+    <p>可提供專屬虛擬帳號（選項 4）。但約定自動轉帳者若未依約定繳法扣款，<b>無法享有轉帳折扣及集體彙繳優惠</b>；ET 件簡訊金額帶的是<b>無繳法優惠保費</b>。</p>
+    <p>自動轉帳／信用卡扣款期間避免重複繳費。</p>
+  </div>
+  <div class="card"><span class="say">「官網繳費明細寫『自行繳費』是什麼意思？」</span>
+    <h3>官網繳費方式改為大類顯示 <span class="tag t-new">新</span></h3>
+    <p>保戶專區、通路專區的繳費明細，「繳費方式」欄改依收費代號顯示為：<b>自行繳費／自動轉帳／信用卡扣款／薪津扣繳</b>。超商、郵局、ATM、臨櫃等都顯示「自行繳費」。對照表見<a href="#s-web">官網變更</a>。</p>
+  </div>
+  <div class="card"><span class="say">「投資型／外幣保單可以用這個帳號嗎？」</span>
+    <h3>投資型不行；外幣看管道</h3>
+    <p>投資型保單（含外幣投資型）不適用虛擬帳號簡訊、行動條碼，要用<a href="#s-fx">投資型匯款帳號</a>。外幣傳統型可發送外幣虛擬帳號（95000 開頭），但不能用行動條碼。</p>
+    <p class="note"><span class="tag t-q">待確認</span>5-11 的「ATM 繳費／網路繳費」寫「外幣保單不適用」，但上線通知有外幣虛擬帳號（822 中國信託營業部）簡訊，外幣客戶要怎麼轉（外幣帳戶轉帳？）請以保費部說明為準。</p>
+  </div>
+</div>
+</section>
+
+<!-- ============ 2 帳號規則 ============ -->
+<section data-sec>
+<h2 id="s-rule">專屬虛擬帳號規則／解碼</h2>
+<div class="grid">
+  <div class="card">
+    <h3>14 碼組成</h3>
+    <div class="tw"><table>
+      <tr><th>企業識別碼（5）</th><th>繳款人識別碼（8）</th><th>檢查碼（1）</th></tr>
+      <tr><td>台幣 <code>92992</code><br>外幣 <code>95000</code></td><td>類別 1 碼＋年份尾碼 1 碼＋序號 6 碼</td><td>「53 檢核（金額檢核）」產生，帳號或金額不符無法入帳</td></tr>
+    </table></div>
+    <p>銀行：<b>822 中國信託</b>（台幣簡訊寫仁愛分行；外幣簡訊寫營業部）。</p>
+    <p>序號每年從 000001 開始，隔年重編。</p>
+  </div>
+  <div class="card">
+    <h3>第 6 碼「類別」</h3>
+    <div class="tw"><table>
+      <tr><th>碼</th><th>類別</th><th>取號來源（歷史查詢顯示）</th></tr>
+      <tr><td>1</td><td>續期保費</td><td>批次（每月大批、每日 MD 抽檔）</td></tr>
+      <tr><td>2</td><td>續期補發</td><td>補發（客戶來電或官網索取）</td></tr>
+      <tr><td>3</td><td>自動墊繳</td><td>補發自墊（客戶來電索取）</td></tr>
+      <tr><td>4</td><td>契變補費</td><td>—</td></tr>
+      <tr><td>5</td><td>借款本息</td><td>—</td></tr>
+      <tr><td>6</td><td>催告通知</td><td>批次催告（每日催告）</td></tr>
+    </table></div>
+    <p>例：115 年續期補發第 1 號 → 繳款人識別碼 <code>25000001</code>。</p>
+  </div>
+  <div class="card dec" style="grid-column:1/-1">
+    <h3>帳號解碼小工具</h3>
+    <p style="margin:0">輸入客戶念的帳號（可含空格或 -），立即看出幣別、類別與年份。檢查碼規則未提供，無法驗證是否打錯。</p>
+    <div class="field"><input id="acct" inputmode="numeric" placeholder="例：92992 2 5 000001 X" aria-label="輸入虛擬帳號" autocomplete="off"></div>
+    <p class="msg" id="acctMsg" aria-live="polite">尚未輸入。</p>
+    <div class="out" id="acctOut" hidden></div>
+  </div>
+</div>
+<p class="src">來源：續期保費-專屬虛擬帳號相關作業需求上線通知 BR-001（p.1–4）</p>
+</section>
+
+<!-- ============ 3 續期繳費方式 ============ -->
+<section data-sec>
+<h2 id="s-pay">續期保費繳費方式（5-11）</h2>
+<p class="lead">遺失繳費通知單或要查虛擬帳號，5-11 寫的對外窗口：<b class="num">02-27583099 分機 3544</b>。</p>
+<div class="grid">
+  <div class="card">
+    <h3>ATM 轉帳 <span class="tag t-new">新</span></h3>
+    <ol><li>插卡輸入密碼 → 選「繳費」</li><li>銀行代碼 <b>822</b>（中國信託）</li><li>輸入 <b>14 碼專屬虛擬帳號</b></li><li>輸入金額 → 完成並保留明細</li></ol>
+    <ul><li>自行繳費件依通知單上的帳號；自動轉帳／信用卡件或通知單遺失，可來電取得帳號。</li><li>手續費 <b>15 元</b>，勿自應繳金額扣除。</li><li>每日限額 <b>10 萬</b>（另申請者不在此限）；金融卡需有轉帳功能。</li><li>投資型及外幣保單不適用。優惠：無。</li></ul>
+  </div>
+  <div class="card">
+    <h3>網路銀行轉帳 <span class="tag t-new">新</span></h3>
+    <ol><li>網銀 → 轉帳 → <b>非約定</b>轉帳</li><li>轉入行庫 <b>822</b> 中國信託</li><li>輸入 14 碼專屬虛擬帳號與金額</li><li>確認並留存明細</li></ol>
+    <ul><li>每次限額 <b>5 萬</b>（另申請者不在此限）。</li><li>手續費 15 元，勿自應繳金額扣除。</li><li>投資型、外幣不適用。</li></ul>
+  </div>
+  <div class="card">
+    <h3>郵局劃撥／超商</h3>
+    <ul><li>持繳費通知單至郵局，或 7-11、全家、OK、萊爾富、美廉社、農會。</li><li>超商上限 <b>5 萬</b>，超過請至郵局。</li><li>通知單遺失或條碼無法辨識：可補發，或改用行動條碼簡訊到四大超商繳。</li><li>全家 FamiPort 可補單列印繳費。</li><li>投資型、外幣及特殊險種不適用。</li></ul>
+  </div>
+  <div class="card">
+    <h3>台新銀行 ATM 查詢及繳費</h3>
+    <ol><li>插卡 → 保險專區 → 遠雄人壽 → 繳費服務</li><li>輸入身分證字號及保單號碼 → 確認應繳保費 → 轉帳</li></ol>
+    <ul><li>自行繳費件可查；自動轉帳／信用卡件在<b>扣款作業期間不提供</b>，第一次扣繳失敗後才開放。</li><li>投資型、萬能型、外幣保單未開放。</li><li>每日限額 10 萬；手續費依銀行規定。</li></ul>
+  </div>
+  <div class="card">
+    <h3>線上繳費（全國繳費網）</h3>
+    <ul><li>登入保戶專區線上繳費。</li><li>金融帳戶：限<b>要保人本人</b>活期帳戶，每日 10 萬、每月同帳戶 20 萬。</li><li>晶片金融卡：不限繳款人，需讀卡機，每日 200 萬。</li><li>限非投資型台幣保單、保單有效、且<b>無自動墊繳</b>。</li></ul>
+  </div>
+  <div class="card">
+    <h3>自動轉帳／信用卡</h3>
+    <ul><li>每月 05、15、25 日扣款／請款，遇假日順延。</li><li>授權人：要保人／主被保險人本人或其父母、配偶、子女、第一順位指名受益人（附關係證明）。</li><li>轉帳超過 150 萬限銀行帳戶。信用卡限國內發行 VISA／Master／JCB。</li><li>信用卡不適用：投資型、萬能型、外幣、集體彙繳及特定商品。</li><li>變更繳法：<b>應繳月前一個月 10 號前</b>申請（例：10/23 應繳須 09/10 前）。</li></ul>
+  </div>
+</div>
+<p class="src">來源：5-11 繳費方法及優惠方式（保費部，115/12/17 修訂）續期保費章節</p>
+</section>
+
+<!-- ============ 4 400 系統操作 ============ -->
+<section data-sec>
+<h2 id="s-sys">400 系統操作（0800 經辦及主管已開權限）</h2>
+<div class="grid">
+  <div class="card">
+    <h3>A. 虛擬帳號發送歷史查詢 <span class="tag t-new">新</span></h3>
+    <span class="path">7. 保費管理系統 → 3. 查詢作業 → 18. 虛擬帳號發送歷史查詢</span>
+    <ul><li>輸入<b>要保人 ID</b>（限要保人）、<b>保單號碼</b>或<b>虛擬帳號</b> → ENTER 查詢。</li><li>排序：發送日期新到舊 → 保單號碼 → 虛擬帳號。</li><li>已入帳者「銷帳日期」帶出銀行入帳檔的繳費日期。</li><li>APP 一次繳多張保單／多期時：先列一筆總金額，下方列保單明細（明細金額空白）。</li><li>「取號來源」：批次／批次催告／補發／補發自墊。</li></ul>
+  </div>
+  <div class="card">
+    <h3>B. 繳費通知單補發作業</h3>
+    <span class="path">7. 保費管理系統 → 06 報表作業(二) → 10 續期保費單據補發作業 → 01 繳費通知單</span>
+    <div class="tw"><table>
+      <tr><th>列印選項</th><th>適用繳法</th><th>說明</th></tr>
+      <tr><td>1 補發／2 重發</td><td>CD、ET（MD 僅重發）</td><td>紙本或 Email；通知單備註文字已改為虛擬帳號說明，MD 郵撥單樣式及條碼代號改版</td></tr>
+      <tr><td>3 電子行動條碼</td><td>MD、CD、ET</td><td>簡訊；限台幣 5 萬以下、四大超商；<span class="tag t-new">新</span>開放 CD、ET</td></tr>
+      <tr class="new"><td>4 發送虛擬帳號</td><td>MD、CD、ET</td><td>簡訊即時發送 14 碼帳號；僅續期保費；台／外幣皆可</td></tr>
+    </table></div>
+    <ul><li>ET 件（選項 3、4）金額帶<b>無繳法優惠保費</b>。</li><li>非有效（I）保單或投資型 → 「保單狀態、類型不符合」。</li><li>手機號碼帶 400 留存，可修改（欄位移到畫面最下方）。</li><li>PF10 執行 → 「發送成功」，寫入簡訊查詢及補發記錄。</li></ul>
+  </div>
+  <div class="card">
+    <h3>選項 4 虛擬帳號簡訊內容</h3>
+    <p><b>台幣</b></p>
+    <div class="sms">遠雄人壽通知：謹提供您遠雄人壽保單 1000XXX000 應繳日 XXX/XX/XX 續期保費繳費方式：行庫 822(中國信託仁愛分行)帳號：XXXXXXXXXXXXXX(共 14 碼)，保費$XXXX 元，請儘速繳費，謝謝</div>
+    <p><b>外幣</b></p>
+    <div class="sms">遠雄人壽通知：謹提供您遠雄人壽保單 1U00XXX000 應繳日 XXX/XX/XX 續期保費繳費方式：行庫 822(中國信託營業部)帳號：XXXXXXXXXXXXXX(共 14 碼)，保費美元 XXXX 元，請儘速繳費，謝謝</div>
+    <p><b>選項 3 行動條碼（CO031）</b></p>
+    <div class="sms">親愛的保戶您好：謹提供您遠雄人壽保單號碼 1000XXX000 應繳日 1150101，請下載繳費單至 7-11、全家、萊爾富、OK 便利商店繳費。繳費通知單連結：…</div>
+    <p>客戶點連結後須輸入<b>要保人 ID</b> 才會顯示條碼。</p>
+  </div>
+  <div class="card">
+    <h3>C. 清償自墊簡訊發送作業 <span class="tag t-new">新</span></h3>
+    <span class="path">ESC → 01 保單查詢 → 27. 自墊本息試算 → F8 = 清償自墊簡訊發送</span>
+    <span class="path">或 7 → 06 報表作業(二) → 10 續期保費單據補發作業 → 10 清償自墊簡訊發送作業</span>
+    <ul><li>自動帶入保單號碼、計息終期（不可改）、繳費金額（可改，但不可大於試算金額：實際應繳＝0 時取墊繳保費＋利息，否則取實際應繳）。</li><li>發送選項只能填 <b>1 虛擬帳號</b> 或 <b>2 行動條碼</b>。</li><li>行動條碼：限<b>台幣</b>、<b>5 萬以內（含）</b>；繳款期限＝計息終期。</li><li>F7＝補發記錄查詢；資料也寫入虛擬帳號發送歷史查詢。</li><li>簡訊類別：<code>CO035</code> 清償自墊虛擬帳號、<code>CO036</code> 清償自墊行動條碼。</li></ul>
+  </div>
+  <div class="card">
+    <h3>清償自墊簡訊內容</h3>
+    <p><b>虛擬帳號（台幣）</b></p>
+    <div class="sms">遠雄人壽通知：謹提供您保單 1000XXX000 自動墊繳清償繳費方式：行庫 822(中國信託仁愛分行)帳號：929923XXXXXXXX(共 14 碼)，計算至 XXX/XX/XX 之自動墊繳本息$XXXX，請於 115/XX/XX 前繳費，謝謝</div>
+    <p><b>虛擬帳號（外幣）</b></p>
+    <div class="sms">遠雄人壽通知：謹提供您保單 1U00XXX000 自動墊繳清償繳費方式：行庫 822(中國信託營業部) 帳號：950003XXXXXXXX(共 14 碼)，計算至 XXX/XX/XX 之自動墊繳本息美元 XXXX 元，請於 115/XX/XX 繳費，謝謝</div>
+    <p><b>行動條碼</b></p>
+    <div class="sms">遠雄人壽通知：謹提供您保單 1000XXX000 計算至 XXX/XX/XX 之自動墊繳本息，請下載繳費單於 115/10/13 前至 7-11、全家、萊爾富、OK 便利商店繳費。繳費通知單連結：…</div>
+  </div>
+  <div class="card">
+    <h3>D. 簡訊／補發紀錄查詢</h3>
+    <span class="path">ESC → 01 保單查詢 → 32. 簡訊查詢</span>
+    <ul><li>簡訊類別：<b>補發行動條碼</b>（原說明文字已改）、<span class="tag t-new">新</span><b>補發虛擬帳號</b>、CO035、CO036。</li><li>PF7＝補發歷史查詢：畫面新增「/行動電話」；列印選項 3 顯示「行動條碼」、4 顯示「虛擬帳號」，地址欄改顯示發送的手機號碼。</li></ul>
+  </div>
+</div>
+<p class="src">來源：上線通知 BR-001～BR-003（p.3–23）</p>
+</section>
+
+<!-- ============ 5 系統提示語 ============ -->
+<section data-sec>
+<h2 id="s-msg">系統提示語對照</h2>
+<div class="card tw">
+<table>
+  <tr><th>畫面提示語</th><th>發生在</th><th>原因／處理</th></tr>
+  <tr><td>保單狀態、類型不符合</td><td>補發選項 3、4；清償自墊</td><td>保單非有效（I）或為投資型，不能發簡訊。投資型請提供投資型匯款帳號。</td></tr>
+  <tr><td>請輸入行動號碼</td><td>補發選項 3、4；清償自墊</td><td>400 無留存手機，請向客戶確認後輸入。</td></tr>
+  <tr><td>KEY-IN 資料有誤</td><td>補發選項 3、4；清償自墊</td><td>手機號碼碼數格式不對，重新輸入。</td></tr>
+  <tr><td>（金額超過 5 萬的提示）</td><td>補發選項 3 行動條碼</td><td>超商上限 5 萬，改用選項 4 虛擬帳號或郵局。</td></tr>
+  <tr><td>未選擇發送選項</td><td>清償自墊</td><td>發送選項填 1 或 2。</td></tr>
+  <tr><td>繳款金額超過五萬上限，請選擇發送選項：1.虛擬帳號</td><td>清償自墊選 2</td><td>改選 1 虛擬帳號。</td></tr>
+  <tr><td>保單幣別不符合，請選擇發送選項：1.虛擬帳號</td><td>清償自墊選 2</td><td>外幣保單不能用行動條碼，改選 1。</td></tr>
+  <tr><td>非自墊保單無法產生補費簡訊</td><td>清償自墊</td><td>該保單沒有自動墊繳，不需清償。</td></tr>
+  <tr><td>發送成功</td><td>PF10 執行後</td><td>已發送，並寫入簡訊查詢與補發記錄。</td></tr>
+</table>
+</div>
+</section>
+
+<!-- ============ 6 官網變更 ============ -->
+<section data-sec>
+<h2 id="s-web">官網變更（保戶專區／通路專區）</h2>
+<div class="grid">
+  <div class="card">
+    <h3>郵局／便利商店繳費單</h3>
+    <p>保戶專區 → 保單繳費 → 郵局／便利商店繳費，下載列印的 MD 繳費單：備註文字修改、<b>郵撥單樣式及條碼代號改版</b>。</p>
+    <p>超商代收機構代碼由 <code>IFM</code> 改為 <code>I0P</code>（紙本）或 <code>XIP</code>（手機條碼）。APP 行動條碼同步改為 XIP。</p>
+    <p class="note">客戶若拿<b>舊版</b>繳費單問能不能繳，文件未說明舊單是否仍可用，請轉保費部確認。</p>
+  </div>
+  <div class="card">
+    <h3>繳費明細「繳費方式」顯示</h3>
+    <p>保戶專區 → 保單查詢 → 繳費資訊 → 繳費明細；通路專區 → 保單查詢 → 繳費明細。</p>
+    <p>「繳費方式」欄改依收費代號顯示四種：<b>自行繳費、自動轉帳、信用卡扣款、薪津扣繳</b>。</p>
+  </div>
+</div>
+<details class="card">
+  <summary>續期保費收費代號 ↔ 官網顯示（紅字為新增代號）</summary>
+  <div class="tw"><table>
+    <tr><th>繳法／繳費管道</th><th>收費代號</th><th>官網顯示</th></tr>
+    <tr><td>郵政劃撥（劃撥帳號末四碼 4077）</td><td class="num">Z110000</td><td>自行繳費</td></tr>
+    <tr><td>繳法 MD 郵政劃撥（末四碼 9761）</td><td class="num">Z120000</td><td>自行繳費</td></tr>
+    <tr><td>郵政劃撥（末四碼 4130）</td><td class="num">Z130000</td><td>自行繳費</td></tr>
+    <tr class="new"><td>郵政劃撥（末四碼 9041）</td><td class="num">Z160000</td><td>自行繳費</td></tr>
+    <tr><td>7-Eleven 超商-紙本</td><td class="num">Z710000</td><td>自行繳費</td></tr>
+    <tr><td>7-Eleven 超商-手機條碼</td><td class="num">Z71M000</td><td>自行繳費</td></tr>
+    <tr class="new"><td>7-Eleven 超商-紙本-I0P</td><td class="num">Z720000</td><td>自行繳費</td></tr>
+    <tr class="new"><td>7-Eleven 超商-手機條碼-XIP</td><td class="num">Z72P000</td><td>自行繳費</td></tr>
+    <tr><td>全家-紙本</td><td class="num">Z712000</td><td>自行繳費</td></tr>
+    <tr><td>全家-手機條碼</td><td class="num">Z712M00</td><td>自行繳費</td></tr>
+    <tr><td>全家-補單繳費</td><td class="num">Z713000</td><td>自行繳費</td></tr>
+    <tr class="new"><td>全家-紙本-I0P</td><td class="num">Z722000</td><td>自行繳費</td></tr>
+    <tr class="new"><td>全家-手機條碼-XIP</td><td class="num">Z722P00</td><td>自行繳費</td></tr>
+    <tr class="new"><td>全家-補單繳費-I0P（待確認）</td><td class="num">Z723000</td><td>自行繳費</td></tr>
+    <tr><td>OK 超商-紙本</td><td class="num">Z714000</td><td>自行繳費</td></tr>
+    <tr><td>OK 超商-手機條碼</td><td class="num">Z714M00</td><td>自行繳費</td></tr>
+    <tr class="new"><td>OK 超商-紙本-I0P</td><td class="num">Z724000</td><td>自行繳費</td></tr>
+    <tr class="new"><td>OK 超商-手機條碼-XIP</td><td class="num">Z724P00</td><td>自行繳費</td></tr>
+    <tr><td>萊爾富-紙本</td><td class="num">Z715000</td><td>自行繳費</td></tr>
+    <tr><td>萊爾富-手機條碼</td><td class="num">Z715M00</td><td>自行繳費</td></tr>
+    <tr class="new"><td>萊爾富-紙本-I0P</td><td class="num">Z725000</td><td>自行繳費</td></tr>
+    <tr class="new"><td>萊爾富-手機條碼-XIP</td><td class="num">Z725P00</td><td>自行繳費</td></tr>
+    <tr class="new"><td>美廉社-紙本-I0P</td><td class="num">Z726000</td><td>自行繳費</td></tr>
+    <tr class="new"><td>農會-紙本-I0P</td><td class="num">Z727000</td><td>自行繳費</td></tr>
+    <tr><td>外幣虛擬帳號入帳-國泰世華</td><td class="num">Z140000</td><td>自行繳費</td></tr>
+    <tr><td>外幣虛擬帳號入帳-中國信託</td><td class="num">Z150000</td><td>自行繳費</td></tr>
+    <tr><td>外幣虛擬帳號入帳-兆豐銀行</td><td class="num">Z150017</td><td>自行繳費</td></tr>
+    <tr><td>外幣虛擬帳號入帳-第一銀行</td><td class="num">Z150007</td><td>自行繳費</td></tr>
+    <tr><td>外幣虛擬帳號入帳-台新銀行</td><td class="num">Z150812</td><td>自行繳費</td></tr>
+    <tr><td>外幣虛擬帳號入帳-彰化銀行</td><td class="num">Z150009</td><td>自行繳費</td></tr>
+    <tr class="new"><td>外幣虛擬帳號入帳-中國信託-ATM</td><td class="num">Z150092</td><td>自行繳費</td></tr>
+    <tr><td>櫃檯件（台北）</td><td class="num">Z20</td><td>自行繳費</td></tr>
+    <tr><td>櫃檯件（總公司臨櫃）</td><td class="num">Z21</td><td>自行繳費</td></tr>
+    <tr><td>櫃檯件（台中臨櫃）</td><td class="num">Z28</td><td>自行繳費</td></tr>
+    <tr><td>櫃檯件（高雄臨櫃）</td><td class="num">Z29</td><td>自行繳費</td></tr>
+    <tr><td>扣薪件（PY）</td><td class="num">Z30</td><td>薪津扣繳</td></tr>
+    <tr><td>外幣批次入帳</td><td class="num">Z4*</td><td>自動轉帳</td></tr>
+    <tr><td>台幣批次入帳（自動轉帳 ET）</td><td class="num">Z5*</td><td>自動轉帳</td></tr>
+    <tr><td>信用卡 CD</td><td class="num">Z83</td><td>信用卡扣款</td></tr>
+    <tr><td>ATM（國泰世華）</td><td class="num">Z91</td><td>自行繳費</td></tr>
+    <tr class="new"><td>ATM（中國信託）</td><td class="num">Z92</td><td>自行繳費</td></tr>
+    <tr><td>e ATM（全國繳費網）</td><td class="num">Z900822</td><td>自行繳費</td></tr>
+    <tr><td>台新即查繳</td><td class="num">Z900812</td><td>自行繳費</td></tr>
+  </table></div>
+  <p class="src">來源：官網上線通知 BR-002（p.4）。紅字為原文件標紅的列，推測為本次新增。</p>
+</details>
+</section>
+
+<!-- ============ 7 首期保費 ============ -->
+<section data-sec>
+<h2 id="s-first">首期保費繳費方式（5-11，供對照）</h2>
+<div class="grid">
+  <div class="card">
+    <h3>郵局劃撥／銀行匯款（台幣傳統型）</h3>
+    <ul><li>郵局劃撥帳號 <b class="num">17574077</b>，戶名遠雄人壽保險事業股份有限公司。</li><li>銀行：<b>台新銀行建北分行</b>（代碼 8120687），虛擬帳號 <b class="num">97851＋被保險人身分證數字 9 碼</b>（共 14 碼）；外籍人士證號不足 9 碼前面補 0。</li><li>繳款後持匯款憑證向首期保費科報帳。投資型、外幣保單不適用。</li></ul>
+  </div>
+  <div class="card">
+    <h3>台新銀行 ATM 繳首期</h3>
+    <ul><li>保險專區 → 遠雄人壽 → 首期保費 → 輸入被保險人 ID、電話、金額。</li><li>限要保人／被保險人／第一順位指定受益人的金融卡。</li><li>投資型、外幣保單不適用。</li></ul>
+  </div>
+  <div class="card">
+    <h3>投資型台幣保單匯款（首期）</h3>
+    <ul><li>第一銀行營業部（代碼 0070937），帳號 <b class="num">966＋被保人身分證號</b>，共 14 碼；一張保單限匯一筆。</li><li>身分證英文字母轉 2 碼數字：A=01、B=02 … Z=26（依字母順序）。</li></ul>
+  </div>
+  <div class="card">
+    <h3>信用卡／自動轉帳（首期）</h3>
+    <ul><li>投保時與要保書一併填「保險費付款授權書」。</li><li>授權人限要保人／主被保險人本人或其父母、配偶、子女、第一順位指名受益人。</li><li>信用卡不適用投資型、萬能型、外幣及特定商品。</li></ul>
+  </div>
+</div>
+<p class="src">首期繳費收據：要保書勾選電子單據者 Email，未勾選者平信寄至收費地址。外幣／投資型外幣首期匯款銀行見下節（帳號尾碼為「要保書流水序號＋3」）。</p>
+</section>
+
+<!-- ============ 8 外幣／投資型 ============ -->
+<section data-sec>
+<h2 id="s-fx">外幣／投資型保單匯款帳號</h2>
+<div class="grid">
+  <div class="card">
+    <h3>台幣投資型（續期）</h3>
+    <ul><li>第一銀行總行營業部（行庫 0070937／ATM 轉入行 007）。</li><li>帳號 <b class="num">1689＋保單銷帳號碼</b>，共 14 碼；金額＝應繳保費。</li><li>繳款後持匯款憑證或 ATM 明細向續期保費科報帳。</li><li>原蘇黎世投資型：第一銀行八德分行 148-100-72552（戶名：第一商業銀行受託保管遠雄人壽蘇黎世奔騰世紀變額萬能壽險投資專戶）。</li></ul>
+  </div>
+  <div class="card">
+    <h3>外幣匯款共同注意事項</h3>
+    <ul><li>填外幣匯出匯款申請書，要求<b>全額匯達</b>；跨行電匯註明<b>發二通電文</b>。</li><li>跨行匯款受款人及銀行資料請填英文。</li><li>受款人：遠雄人壽保險事業股份有限公司 FARGLORY LIFE INSURANCE CO.,LTD.／台北市信義區松高路 1 號 28F／02-27583099。</li><li>帳號尾碼：<b>首期＝要保書流水序號＋3</b>；<b>續期＝銷帳號碼＋8</b>。</li></ul>
+  </div>
+</div>
+<div class="card tw">
+<table>
+  <tr><th>銀行（分行）</th><th>SWIFT</th><th>外幣傳統型 首期</th><th>外幣傳統型 續期</th><th>外幣投資型 首期</th><th>外幣投資型 續期</th></tr>
+  <tr><td>國泰世華 松山分行</td><td class="num">UWCBTWTP</td><td class="num">96125+序號+3</td><td class="num">96126+銷帳號碼+8</td><td class="num">96167+序號+3</td><td class="num">96168+銷帳號碼+8</td></tr>
+  <tr><td>中國信託 市府分行</td><td class="num">CTCBTWTP</td><td class="num">49496+序號+3</td><td class="num">49491+銷帳號碼+8</td><td class="num">43780+序號+3</td><td class="num">43784+銷帳號碼+8</td></tr>
+  <tr><td>第一銀行（傳統型：松山分行；投資型：營業部）</td><td class="num">FCBKTWTP</td><td class="num">96125+序號+3</td><td class="num">96126+銷帳號碼+8</td><td class="num">09350+序號+3</td><td class="num">09351+銷帳號碼+8</td></tr>
+  <tr><td>兆豐 中山分行</td><td class="num">ICBCTWTP015</td><td class="num">61525+序號+3</td><td class="num">61526+銷帳號碼+8</td><td>—</td><td>—</td></tr>
+  <tr><td>台新 建北分行</td><td class="num">TSIBTWTP</td><td class="num">96125+序號+3</td><td class="num">96126+銷帳號碼+8</td><td class="num">96129+序號+3</td><td class="num">96130+銷帳號碼+8</td></tr>
+  <tr><td>彰化 永春分行</td><td class="num">CCBCTWTP533</td><td class="num">61525+序號+3</td><td class="num">61526+銷帳號碼+8</td><td>—</td><td>—</td></tr>
+</table>
+<p class="src">銀行電話：國泰世華 02-27633310、中國信託 02-27221900、第一銀行營業部 02-23481111／松山分行 02-27674111、兆豐 02-25119231、台新 02-25056966、彰化 02-27682322。外幣自動轉帳可選銀行共 26 家（詳 5-11），不同幣別需分開填授權書。</p>
+</div>
+</section>
+
+</div>
+
+<script>
+(function(){
+  /* ---- 搜尋：篩選卡片與表格列 ---- */
+  var q=document.getElementById('q'),clr=document.getElementById('clr'),none=document.getElementById('none');
+  var units=[].slice.call(document.querySelectorAll('.card'));
+  var rows=[].slice.call(document.querySelectorAll('#s-msg ~ .card tr, details.card tr'));
+  var secs=[].slice.call(document.querySelectorAll('[data-sec]'));
+  function norm(s){return (s||'').toLowerCase().replace(/[\s,，、]/g,'').replace(/五萬/g,'5萬').replace(/50,?000/g,'5萬');}
+  units.forEach(function(u){u._t=norm(u.textContent);});
+  rows.forEach(function(r){r._t=norm(r.textContent);});
+  function run(){
+    var v=norm(q.value); clr.hidden=!q.value;
+    if(!v){units.forEach(function(u){u.hidden=false;});rows.forEach(function(r){r.hidden=false;});secs.forEach(function(s){s.hidden=false;});none.hidden=true;return;}
+    var any=false;
+    units.forEach(function(u){
+      var tr=[].slice.call(u.querySelectorAll('tr')).filter(function(r){return rows.indexOf(r)>=0;});
+      var hit=u._t.indexOf(v)>=0;
+      if(tr.length){var c=0;tr.forEach(function(r,i){var h=i===0||r._t.indexOf(v)>=0; if(i>0&&h)c++; r.hidden=!h;}); hit=c>0; if(hit&&u.tagName==='DETAILS')u.open=true;}
+      u.hidden=!hit; if(hit)any=true;
+    });
+    secs.forEach(function(s){s.hidden=!s.querySelector('.card:not([hidden])');});
+    none.hidden=any;
+  }
+  q.addEventListener('input',run);
+  clr.addEventListener('click',function(){q.value='';run();q.focus();});
+  document.querySelectorAll('[data-q]').forEach(function(b){b.addEventListener('click',function(){q.value=b.getAttribute('data-q');run();});});
+
+  /* ---- 虛擬帳號解碼 ---- */
+  var a=document.getElementById('acct'),msg=document.getElementById('acctMsg'),out=document.getElementById('acctOut');
+  var CAT={'1':'續期保費（批次）','2':'續期補發（來電／官網索取）','3':'自動墊繳（清償自墊）','4':'契變補費','5':'借款本息','6':'催告通知'};
+  function seg(k,v){var d=document.createElement('div');d.className='seg';var b=document.createElement('b');b.textContent=k;var s=document.createElement('span');s.textContent=v;d.appendChild(b);d.appendChild(s);out.appendChild(d);}
+  function say(t,c){msg.textContent=t;msg.className='msg'+(c?' '+c:'');}
+  a.addEventListener('input',function(){
+    var d=a.value.replace(/\D/g,''); out.textContent=''; out.hidden=true;
+    if(!d){say('尚未輸入。');return;}
+    var p5=d.slice(0,5);
+    if(d.length>=5&&p5!=='92992'&&p5!=='95000'){
+      var hint='';
+      if(p5==='97851')hint='這是首期保費台新虛擬帳號（97851＋被保險人 ID 數字 9 碼）。';
+      else if(d.slice(0,4)==='1689')hint='這像是台幣投資型保單第一銀行帳號（1689＋銷帳號碼）。';
+      else if(d.slice(0,3)==='966')hint='這像是投資型首期第一銀行帳號（966＋被保人 ID）。';
+      say('不是續期專屬虛擬帳號（應為 92992 或 95000 開頭）。'+hint,'bad');return;
+    }
+    if(d.length<14){say('已輸入 '+d.length+' 碼，共需 14 碼。');}
+    else if(d.length>14){say('超過 14 碼（'+d.length+' 碼），請再核對。','bad');}
+    else say('格式正確。檢查碼與金額連動，金額不符仍無法入帳。','good');
+    out.hidden=false;
+    seg('幣別（第 1–5 碼）', p5==='92992'?'台幣 92992':p5==='95000'?'外幣 95000':p5+'…');
+    if(d.length>=6)seg('類別（第 6 碼）', d[5]+'：'+(CAT[d[5]]||'不在規則內'));
+    if(d.length>=7)seg('年份（第 7 碼）','尾碼 '+d[6]+'（例：11'+d[6]+' 年）');
+    if(d.length>=13)seg('序號（第 8–13 碼）',d.slice(7,13));
+    if(d.length>=14)seg('檢查碼（第 14 碼）',d[13]);
+  });
+})();
+</script>
+</body>
+</html>
